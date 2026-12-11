@@ -25,11 +25,16 @@ A full-stack Event Ticket Booking System built with **Test-Driven Development (R
 - **Single-Use Owner-Only Cancellation:** `markCancelled` updates only `WHERE id = ? AND status = 'confirmed'` after verifying `booking.userId === req.auth.id`, returning seats once and rejecting duplicate or cross-user cancellations (`409` / `403`).
 - **Express Route Ordering:** `GET /api/events/search` is mounted before `/:id` routes to prevent parameter collision.
 
+- **Observability, Security & Contract (`middleware/`, `docs/openapi.ts`):**
+  - `X-Correlation-Id` request tracing propagated across headers, structured logs, and error responses.
+  - Sliding/fixed-window rate limiting on `/api/auth/*` returning `429 RATE_LIMIT_EXCEEDED` with `Retry-After`.
+  - Self-documenting OpenAPI 3.0.3 JSON specification at `GET /api/openapi.json`.
+
 ### 3. Frontend SPA (`frontend/src/`)
-- Built with **React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Lucide icons, and Motion**.
+- Built with **React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Lucide icons, and Motion** (with `React.lazy` + `Suspense` route-level code splitting for `/my-bookings` and `/admin`).
 - Designed around a warm archival box-office aesthetic (`#F7F4EE` paper, `#FDFBF7` ticket stock, `#C2410C` vermilion stamp accent) with `Instrument Serif`, `Instrument Sans`, and `JetBrains Mono` (`tabular-nums`).
 - Honors `prefers-reduced-motion: reduce` globally via `<MotionConfig reducedMotion="user">` and CSS media rules.
-- Implements registration/login, upcoming events grid with ticket-stub cards, multi-filter search (name, venue, category, date range, price range), ticket stepper with disabled states for sold-out or started events, "My Bookings" passbook with two-step cancellation confirmation, and "Admin Studio" CRUD + seat management.
+- Implements registration/login, upcoming events grid with ticket-stub cards, multi-filter search (name, venue, category, date range, price range), ticket stepper with disabled states for sold-out or started events, "My Bookings" passbook with two-step cancellation confirmation + **Digital Admission Pass** modal (deterministic SVG pass matrix, clipboard copy feedback, RFC 5545 `.ics` calendar export), and "Admin Studio" CRUD + seat management + live catalog filter + **RFC-4180 CSV export**.
 
 ---
 
@@ -38,11 +43,13 @@ A full-stack Event Ticket Booking System built with **Test-Driven Development (R
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/health` | Public | Database & service health status |
+| `GET` | `/api/openapi.json` | Public | OpenAPI 3.0.3 API specification |
 | `POST` | `/api/auth/register` | Public | Register standard user account & return JWT |
 | `POST` | `/api/auth/login` | Public | Authenticate user & return JWT |
 | `GET` | `/api/auth/me` | Authenticated | Return current user profile |
 | `GET` | `/api/events` | Authenticated | List upcoming events (`?includePast=true` optional) |
 | `GET` | `/api/events/search` | Authenticated | Filter by `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice` |
+| `GET` | `/api/events/:id` | Authenticated | Get single event details |
 | `POST` | `/api/events` | Admin only | Create a new event (enforces unique `eventCode`) |
 | `PUT` | `/api/events/:id` | Admin only | Update event details |
 | `DELETE` | `/api/events/:id` | Admin only | Delete an event |
@@ -113,7 +120,7 @@ docker compose up --build
   npm run typecheck
   ```
 
-See [docs/test-report.md](docs/test-report.md) for the complete module-by-module coverage breakdown (29 active backend tests + 1 CI PostgreSQL contract test, 7 frontend component/workflow tests).
+See [docs/test-report.md](docs/test-report.md) for the complete module-by-module coverage breakdown (33 active backend tests + 1 CI PostgreSQL contract test, 11 frontend component/workflow tests).
 
 ---
 
@@ -148,6 +155,9 @@ See [docs/test-report.md](docs/test-report.md) for the complete module-by-module
 
 ### My Bookings & Cancellation Passbook (`/my-bookings`)
 ![My Bookings Page](docs/screenshots/bookings.png)
+
+### Digital Admission Pass & Calendar Export
+![Digital Admission Pass Modal](docs/screenshots/pass-modal.png)
 
 ### Admin Studio (`/admin`)
 ![Admin Studio](docs/screenshots/admin.png)
