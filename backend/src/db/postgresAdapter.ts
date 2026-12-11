@@ -25,6 +25,7 @@ import {
   mapBookingWithEventRow,
   mapEventRow,
   mapUserRow,
+  resolveEventUpdateValues,
   roundCurrency,
   type BookingRow,
   type BookingWithEventRow,
@@ -200,20 +201,7 @@ class PostgresRepositories implements ITransactionContext {
         if (!existing) return null;
 
         const now = new Date();
-        const eventCode = input.eventCode !== undefined ? input.eventCode.trim() : existing.event_code;
-        const name = input.name !== undefined ? input.name.trim() : existing.name;
-        const venue = input.venue !== undefined ? input.venue.trim() : existing.venue;
-        const category = input.category !== undefined ? input.category.trim() : existing.category;
-        const dateTime =
-          input.dateTime !== undefined ? input.dateTime : new Date(existing.date_time);
-        const ticketPrice =
-          input.ticketPrice !== undefined
-            ? roundCurrency(input.ticketPrice)
-            : Number(existing.ticket_price);
-        const seatsAvailable =
-          input.seatsAvailable !== undefined
-            ? input.seatsAvailable
-            : Number(existing.seats_available);
+        const merged = resolveEventUpdateValues(existing, input);
 
         try {
           const result = await this.executor.query<EventRow>(
@@ -221,12 +209,22 @@ class PostgresRepositories implements ITransactionContext {
              SET event_code = $1, name = $2, venue = $3, category = $4, date_time = $5, ticket_price = $6, seats_available = $7, updated_at = $8
              WHERE id = $9
              RETURNING *`,
-            [eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable, now, id]
+            [
+              merged.eventCode,
+              merged.name,
+              merged.venue,
+              merged.category,
+              merged.dateTime,
+              merged.ticketPrice,
+              merged.seatsAvailable,
+              now,
+              id,
+            ]
           );
           return result.rows[0] ? mapEventRow(result.rows[0]) : null;
         } catch (error) {
           if (isUniqueConstraintError(error)) {
-            throw new ConflictError(`Event code '${eventCode}' already exists`);
+            throw new ConflictError(`Event code '${merged.eventCode}' already exists`);
           }
           throw error;
         }

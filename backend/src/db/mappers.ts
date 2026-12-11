@@ -3,6 +3,7 @@ import type {
   BookingStatus,
   BookingWithEvent,
   Event,
+  UpdateEventInput,
   User,
   UserRole,
 } from '../types/domain';
@@ -136,4 +137,38 @@ export function isUniqueConstraintError(error: unknown): boolean {
     return true;
   }
   return false;
+}
+
+export interface ResolvedEventUpdate {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: Date;
+  ticketPrice: number;
+  seatsAvailable: number;
+}
+
+/**
+ * Merges partial event update fields onto an existing database row uniformly across dialects.
+ */
+export function resolveEventUpdateValues(
+  existing: EventRow,
+  input: UpdateEventInput
+): ResolvedEventUpdate {
+  return {
+    eventCode: input.eventCode !== undefined ? input.eventCode.trim() : existing.event_code,
+    name: input.name !== undefined ? input.name.trim() : existing.name,
+    venue: input.venue !== undefined ? input.venue.trim() : existing.venue,
+    category: input.category !== undefined ? input.category.trim() : existing.category,
+    dateTime: input.dateTime !== undefined ? input.dateTime : toDate(existing.date_time),
+    ticketPrice:
+      input.ticketPrice !== undefined
+        ? roundCurrency(input.ticketPrice)
+        : roundCurrency(Number(existing.ticket_price)),
+    seatsAvailable:
+      input.seatsAvailable !== undefined
+        ? input.seatsAvailable
+        : Number(existing.seats_available),
+  };
 }

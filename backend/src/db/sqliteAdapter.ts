@@ -26,6 +26,7 @@ import {
   mapBookingWithEventRow,
   mapEventRow,
   mapUserRow,
+  resolveEventUpdateValues,
   roundCurrency,
   type BookingRow,
   type BookingWithEventRow,
@@ -193,20 +194,7 @@ class SqliteRepositories implements ITransactionContext {
         if (!existing) return null;
 
         const now = new Date().toISOString();
-        const eventCode = input.eventCode !== undefined ? input.eventCode.trim() : existing.event_code;
-        const name = input.name !== undefined ? input.name.trim() : existing.name;
-        const venue = input.venue !== undefined ? input.venue.trim() : existing.venue;
-        const category = input.category !== undefined ? input.category.trim() : existing.category;
-        const dateTime =
-          input.dateTime !== undefined ? input.dateTime.toISOString() : String(existing.date_time);
-        const ticketPrice =
-          input.ticketPrice !== undefined
-            ? roundCurrency(input.ticketPrice)
-            : Number(existing.ticket_price);
-        const seatsAvailable =
-          input.seatsAvailable !== undefined
-            ? input.seatsAvailable
-            : Number(existing.seats_available);
+        const merged = resolveEventUpdateValues(existing, input);
 
         try {
           this.db
@@ -215,10 +203,20 @@ class SqliteRepositories implements ITransactionContext {
                SET event_code = ?, name = ?, venue = ?, category = ?, date_time = ?, ticket_price = ?, seats_available = ?, updated_at = ?
                WHERE id = ?`
             )
-            .run(eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable, now, id);
+            .run(
+              merged.eventCode,
+              merged.name,
+              merged.venue,
+              merged.category,
+              merged.dateTime.toISOString(),
+              merged.ticketPrice,
+              merged.seatsAvailable,
+              now,
+              id
+            );
         } catch (error) {
           if (isUniqueConstraintError(error)) {
-            throw new ConflictError(`Event code '${eventCode}' already exists`);
+            throw new ConflictError(`Event code '${merged.eventCode}' already exists`);
           }
           throw error;
         }
