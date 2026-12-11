@@ -75,6 +75,48 @@ export function createApp(deps: AppDependencies): Express {
     res.status(200).json(openApiSpec);
   });
 
+  app.get('/api/docs', (_req, res) => {
+    res.status(200).type('html').send(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EventCraft API Documentation</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f7f4ee; color: #1c1917; margin: 0; padding: 2rem; }
+    main { max-width: 900px; margin: 0 auto; }
+    h1 { margin: 0 0 0.5rem; font-size: 1.75rem; }
+    p { color: #57534e; margin-top: 0; }
+    .endpoint { background: #fdfbf7; border: 1px solid rgba(28,25,23,0.12); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; }
+    .method { display: inline-block; font-family: monospace; font-weight: 600; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 6px; background: #c2410c; color: #fff; text-transform: uppercase; margin-right: 0.5rem; }
+    .path { font-family: monospace; font-weight: 600; font-size: 0.95rem; }
+    .summary { color: #57534e; font-size: 0.875rem; margin-top: 0.4rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>EventCraft REST API</h1>
+    <p>OpenAPI 3.0.3 Specification: <a href="/api/openapi.json">/api/openapi.json</a></p>
+    <div id="routes">Loading endpoints...</div>
+  </main>
+  <script>
+    fetch('/api/openapi.json').then(r => r.json()).then(spec => {
+      const container = document.getElementById('routes');
+      container.innerHTML = '';
+      for (const [path, methods] of Object.entries(spec.paths || {})) {
+        for (const [method, details] of Object.entries(methods)) {
+          const card = document.createElement('div');
+          card.className = 'endpoint';
+          card.innerHTML = '<span class="method">' + method + '</span><span class="path">' + path + '</span><div class="summary">' + (details.summary || '') + '</div>';
+          container.appendChild(card);
+        }
+      }
+    });
+  </script>
+</body>
+</html>`);
+  });
+
   app.use('/api/auth', authRateLimiter, createAuthRouter(authService, deps.db.users, authenticate));
   app.use('/api/events', authenticate, createEventRouter(eventService, bookingService));
   app.use('/api/bookings', authenticate, createBookingRouter(bookingService));
