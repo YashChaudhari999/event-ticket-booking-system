@@ -1,8 +1,9 @@
-import { Pencil, Plus, PlusCircle, Trash2 } from 'lucide-react';
+import { Download, Pencil, Plus, PlusCircle, Search, Trash2 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ApiError, apiClient } from '../api/client';
 import { ToastBanner, type ToastMessage } from '../components/ToastBanner';
+import { downloadEventsCsv } from '../lib/csvExport';
 import { formatCurrency, formatEventDate, toLocalDateTimeInputValue } from '../lib/format';
 import { motionScale, motionSpring, motionTween } from '../lib/motion';
 import type { EventFormPayload, EventItem } from '../types/api';
@@ -42,6 +43,7 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [seatInputs, setSeatInputs] = useState<Record<string, string>>({});
+  const [catalogQuery, setCatalogQuery] = useState('');
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const notify = (tone: 'success' | 'error', text: string) => {
@@ -148,11 +150,29 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
     }
   };
 
-  const upcomingCount = events.filter(
-    (e) => new Date(e.dateTime).getTime() > Date.now()
-  ).length;
-  const totalSeats = events.reduce((acc, e) => acc + e.seatsAvailable, 0);
-  const soldOutCount = events.filter((e) => e.seatsAvailable === 0).length;
+  const upcomingCount = useMemo(
+    () => events.filter((e) => new Date(e.dateTime).getTime() > Date.now()).length,
+    [events]
+  );
+  const totalSeats = useMemo(
+    () => events.reduce((acc, e) => acc + e.seatsAvailable, 0),
+    [events]
+  );
+  const soldOutCount = useMemo(
+    () => events.filter((e) => e.seatsAvailable === 0).length,
+    [events]
+  );
+
+  const filteredEvents = useMemo(() => {
+    const q = catalogQuery.trim().toLowerCase();
+    if (!q) return events;
+    return events.filter(
+      (ev) =>
+        ev.eventCode.toLowerCase().includes(q) ||
+        ev.name.toLowerCase().includes(q) ||
+        ev.venue.toLowerCase().includes(q)
+    );
+  }, [events, catalogQuery]);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -162,12 +182,26 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
         transition={motionTween.entrance}
         className="border-b border-[rgba(28,25,23,0.1)] pb-6"
       >
-        <h1 className="text-3xl tracking-tight text-[#1C1917] sm:text-4xl">
-          Admin Studio
-        </h1>
-        <p className="mt-1.5 text-sm text-[#57534E]">
-          Create events, adjust capacities, update schedules, and manage seat inventory.
-        </p>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <h1 className="text-3xl tracking-tight text-[#1C1917] sm:text-4xl">
+              Admin Studio
+            </h1>
+            <p className="mt-1.5 text-sm text-[#57534E]">
+              Create events, adjust capacities, update schedules, and manage seat inventory.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={events.length === 0}
+            onClick={() => downloadEventsCsv(events)}
+            className="inline-flex h-10 items-center gap-2 self-start rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#FDFBF7] px-3.5 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF] disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+          >
+            <Download className="h-4 w-4 text-[#57534E]" strokeWidth={1.5} />
+            Export CSV
+          </button>
+        </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-[rgba(28,25,23,0.1)] bg-[#FDFBF7] p-4">
@@ -333,14 +367,36 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
         </section>
 
         <section className="space-y-3" aria-label="Manage events">
+          {events.length > 0 && (
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]"
+                strokeWidth={1.5}
+              />
+              <input
+                id="admin-catalog-filter"
+                name="adminCatalogFilter"
+                type="search"
+                value={catalogQuery}
+                onChange={(e) => setCatalogQuery(e.target.value)}
+                placeholder="Filter catalog by event code, title, or venue"
+                className="h-10 w-full rounded-xl border border-[rgba(28,25,23,0.12)] bg-[#FDFBF7] pl-9 pr-3 text-sm text-[#1C1917] placeholder:text-[#78716C]"
+              />
+            </div>
+          )}
+
           {loading ? (
             <div className="h-48 rounded-2xl border border-[rgba(28,25,23,0.08)] bg-[#FDFBF7]/70" />
           ) : events.length === 0 ? (
             <div className="rounded-2xl border border-[rgba(28,25,23,0.1)] bg-[#FDFBF7] p-8 text-center text-sm text-[#57534E]">
               No events created yet. Publish your first event using the form.
             </div>
+          ) : filteredEvents.length === 0 ? (
+            <div className="rounded-2xl border border-[rgba(28,25,23,0.1)] bg-[#FDFBF7] p-8 text-center text-sm text-[#57534E]">
+              No events match "{catalogQuery}".
+            </div>
           ) : (
-            events.map((event) => (
+            filteredEvents.map((event) => (
               <article
                 key={event.id}
                 className="flex flex-col justify-between gap-4 rounded-2xl border border-[rgba(28,25,23,0.11)] bg-[#FDFBF7] p-5 sm:flex-row sm:items-center"

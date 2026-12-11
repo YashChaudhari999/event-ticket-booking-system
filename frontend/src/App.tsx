@@ -1,11 +1,25 @@
 import { MotionConfig } from 'motion/react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { AdminConsolePage } from './pages/AdminConsolePage';
 import { AuthPage } from './pages/AuthPage';
 import { EventsDashboardPage } from './pages/EventsDashboardPage';
-import { MyBookingsPage } from './pages/MyBookingsPage';
+
+const MyBookingsPage = lazy(() =>
+  import('./pages/MyBookingsPage').then((m) => ({ default: m.MyBookingsPage }))
+);
+const AdminConsolePage = lazy(() =>
+  import('./pages/AdminConsolePage').then((m) => ({ default: m.AdminConsolePage }))
+);
+
+function PageFallback() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#57534E] sm:px-6">
+      Loading view...
+    </div>
+  );
+}
 
 function AppRoutes() {
   const { user, isLoading } = useAuth();
@@ -29,17 +43,19 @@ function AppRoutes() {
   return (
     <div className="min-h-screen bg-[#F7F4EE] text-[#1C1917]">
       <Navbar />
-      <Routes>
-        <Route path="/" element={<EventsDashboardPage />} />
-        <Route path="/my-bookings" element={<MyBookingsPage />} />
-        <Route
-          path="/admin"
-          element={
-            user.role === 'admin' ? <AdminConsolePage /> : <Navigate to="/" replace />
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          <Route path="/" element={<EventsDashboardPage />} />
+          <Route path="/my-bookings" element={<MyBookingsPage />} />
+          <Route
+            path="/admin"
+            element={
+              user.role === 'admin' ? <AdminConsolePage /> : <Navigate to="/" replace />
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </div>
   );
 }
