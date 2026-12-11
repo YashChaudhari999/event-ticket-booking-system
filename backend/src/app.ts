@@ -5,8 +5,10 @@ import type { IDatabaseAdapter } from './db/interfaces';
 import { createAuthenticateMiddleware } from './middleware/authMiddleware';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { createAuthRouter } from './routes/authRoutes';
+import { createBookingRouter } from './routes/bookingRoutes';
 import { createEventRouter } from './routes/eventRoutes';
 import { AuthService } from './services/authService';
+import { BookingService } from './services/bookingService';
 import { EventService } from './services/eventService';
 
 export interface AppDependencies {
@@ -38,6 +40,7 @@ export function createApp(deps: AppDependencies): Express {
     jwtExpiresIn: deps.jwtExpiresIn ?? '7d',
   });
   const eventService = new EventService(deps.db.events, clock);
+  const bookingService = new BookingService(deps.db, clock);
   const authenticate = createAuthenticateMiddleware(authService, deps.db.users);
 
   app.use(helmet());
@@ -58,7 +61,8 @@ export function createApp(deps: AppDependencies): Express {
   });
 
   app.use('/api/auth', createAuthRouter(authService));
-  app.use('/api/events', authenticate, createEventRouter(eventService));
+  app.use('/api/events', authenticate, createEventRouter(eventService, bookingService));
+  app.use('/api/bookings', authenticate, createBookingRouter(bookingService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
