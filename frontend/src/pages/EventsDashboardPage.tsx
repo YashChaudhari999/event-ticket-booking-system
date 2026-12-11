@@ -180,8 +180,13 @@ export function EventsDashboardPage({ apiOverride }: { apiOverride?: DashboardAp
           </p>
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 self-start rounded-lg border border-[rgba(28,25,23,0.12)] bg-[#FDFBF7] px-3 py-2 text-xs font-medium text-[#57534E] sm:self-auto">
+        <label
+          htmlFor="toggle-include-past"
+          className="inline-flex cursor-pointer items-center gap-2 self-start rounded-lg border border-[rgba(28,25,23,0.12)] bg-[#FDFBF7] px-3 py-2 text-xs font-medium text-[#57534E] sm:self-auto"
+        >
           <input
+            id="toggle-include-past"
+            name="includePast"
             type="checkbox"
             checked={includePast}
             onChange={(e) => setIncludePast(e.target.checked)}

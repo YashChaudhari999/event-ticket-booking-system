@@ -345,7 +345,7 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                 key={event.id}
                 className="flex flex-col justify-between gap-4 rounded-2xl border border-[rgba(28,25,23,0.11)] bg-[#FDFBF7] p-5 sm:flex-row sm:items-center"
               >
-                <div className="space-y-1">
+                <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-mono-tabular rounded border border-[rgba(28,25,23,0.1)] bg-[#EFE9DF] px-2 py-0.5 text-xs text-[#57534E]">
                       {event.eventCode}
@@ -354,7 +354,7 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                   </div>
                   <h3 className="text-base font-semibold text-[#1C1917]">{event.name}</h3>
                   <p className="text-xs text-[#57534E]">
-                    {event.venue} — {formatEventDate(event.dateTime)}
+                    {event.venue} — <span className="whitespace-nowrap">{formatEventDate(event.dateTime)}</span>
                   </p>
                   <div className="font-mono-tabular flex flex-wrap gap-4 text-xs text-[#1C1917]">
                     <span>{formatCurrency(event.ticketPrice)}</span>
@@ -362,9 +362,11 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
                   <div className="flex items-center gap-1.5">
                     <input
+                      id={`add-seats-${event.id}`}
+                      name={`addSeats-${event.id}`}
                       type="number"
                       min={1}
                       step={1}
@@ -378,7 +380,7 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                     <button
                       type="button"
                       onClick={() => void handleAddSeats(event.id)}
-                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#EFE9DF] px-3 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#E5DEC9]"
+                      className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#EFE9DF] px-3 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#E5DEC9]"
                     >
                       <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
                       Add seats
@@ -389,7 +391,7 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                     type="button"
                     onClick={() => startEdit(event)}
                     aria-label={`Edit ${event.name}`}
-                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-[rgba(28,25,23,0.12)] bg-[#FDFBF7] px-3 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF]"
+                    className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-lg border border-[rgba(28,25,23,0.12)] bg-[#FDFBF7] px-3 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF]"
                   >
                     <Pencil className="h-3.5 w-3.5 text-[#57534E]" strokeWidth={1.5} />
                     Edit
@@ -399,7 +401,7 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                     type="button"
                     onClick={() => void handleDelete(event)}
                     aria-label={`Delete ${event.name}`}
-                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#B91C1C]/25 bg-[#FDFBF7] px-3 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#B91C1C]/8"
+                    className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-lg border border-[#B91C1C]/25 bg-[#FDFBF7] px-3 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#B91C1C]/8"
                   >
                     <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                     Delete

@@ -140,11 +140,20 @@ See [docs/test-report.md](docs/test-report.md) for the complete module-by-module
 
 ## Screenshots
 
-> Add captured screenshots to `docs/screenshots/` and verify links before final submission:
-> - Login & Quick Preview Accounts (`docs/screenshots/auth.png`)
-> - Upcoming Events Dashboard & Search (`docs/screenshots/dashboard.png`)
-> - My Bookings & Cancellation Flow (`docs/screenshots/bookings.png`)
-> - Admin Studio Event & Seat Management (`docs/screenshots/admin.png`)
+### Sign In & Registration (`/`)
+![Auth Page](docs/screenshots/auth.png)
+
+### Upcoming Events Dashboard (`/`)
+![Upcoming Events Dashboard](docs/screenshots/dashboard.png)
+
+### My Bookings & Cancellation Passbook (`/my-bookings`)
+![My Bookings Page](docs/screenshots/bookings.png)
+
+### Admin Studio (`/admin`)
+![Admin Studio](docs/screenshots/admin.png)
+
+### Responsive Mobile View (`375px`)
+![Mobile Dashboard](docs/screenshots/mobile.png)
 
 ---
 
