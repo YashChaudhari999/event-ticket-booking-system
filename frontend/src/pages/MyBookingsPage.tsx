@@ -1,9 +1,11 @@
-import { Calendar, MapPin, Ticket, XCircle } from 'lucide-react';
+import { Calendar, MapPin, QrCode, Ticket, XCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError, apiClient } from '../api/client';
+import { TicketPassModal } from '../components/TicketPassModal';
 import { ToastBanner, type ToastMessage } from '../components/ToastBanner';
+import { useAuth } from '../context/AuthContext';
 import { formatCurrency, formatEventDate } from '../lib/format';
 import { motionScale, motionSpring, motionTween } from '../lib/motion';
 import type { BookingItem } from '../types/api';
@@ -15,12 +17,14 @@ interface BookingsApi {
 
 export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
   const api = apiOverride ?? apiClient;
+  const { user } = useAuth();
 
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [activePassBooking, setActivePassBooking] = useState<BookingItem | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const loadBookings = useCallback(async () => {
@@ -190,18 +194,33 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
                       </p>
                     </div>
 
-                    {canCancel && !isConfirming && (
-                      <motion.button
-                        type="button"
-                        onClick={() => setConfirmingId(booking.id)}
-                        whileTap={{ transform: `scale(${motionScale.press})` }}
-                        transition={motionSpring.press}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#B91C1C]/30 bg-[#FDFBF7] px-3.5 py-2 text-sm font-medium text-[#B91C1C] transition-colors hover:bg-[#B91C1C]/8"
-                      >
-                        <XCircle className="h-4 w-4" strokeWidth={1.5} />
-                        Cancel booking
-                      </motion.button>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {booking.status === 'confirmed' && (
+                        <motion.button
+                          type="button"
+                          onClick={() => setActivePassBooking(booking)}
+                          whileTap={{ transform: `scale(${motionScale.press})` }}
+                          transition={motionSpring.press}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#EFE9DF]/70 px-3.5 py-2 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF]"
+                        >
+                          <QrCode className="h-4 w-4 text-[#C2410C]" strokeWidth={1.5} />
+                          View pass
+                        </motion.button>
+                      )}
+
+                      {canCancel && !isConfirming && (
+                        <motion.button
+                          type="button"
+                          onClick={() => setConfirmingId(booking.id)}
+                          whileTap={{ transform: `scale(${motionScale.press})` }}
+                          transition={motionSpring.press}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#B91C1C]/30 bg-[#FDFBF7] px-3.5 py-2 text-sm font-medium text-[#B91C1C] transition-colors hover:bg-[#B91C1C]/8"
+                        >
+                          <XCircle className="h-4 w-4" strokeWidth={1.5} />
+                          Cancel booking
+                        </motion.button>
+                      )}
+                    </div>
 
                     {canCancel && isConfirming && (
                       <div className="flex items-center gap-2">
@@ -229,6 +248,14 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
             );
           })}
         </div>
+      )}
+
+      {activePassBooking && (
+        <TicketPassModal
+          booking={activePassBooking}
+          attendeeName={user?.name ?? 'Attendee'}
+          onClose={() => setActivePassBooking(null)}
+        />
       )}
 
       <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
