@@ -1,0 +1,38 @@
+databases:
+  - name: eventcraft-db
+    plan: free
+    databaseName: eventcraft
+    user: eventcraft_user
+
+services:
+  - type: web
+    name: eventcraft-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: eventcraft-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CORS_ORIGIN
+        sync: false
+      - key: SEED_ON_START
+        value: "true"
+      - key: SEED_SAMPLE_EVENTS
+        value: "true"
+      - key: ADMIN_EMAIL
+        value: admin@eventcraft.local
+      - key: ADMIN_PASSWORD
+        sync: false
