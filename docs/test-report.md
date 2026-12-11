@@ -6,8 +6,8 @@ Generated from verified post-edit test runs in `backend/` and `frontend/`.
 
 | Suite | Status | Files | Tests Passed | Skipped | Notes |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **Backend (`vitest run`)** | Passed | 10 passed (1 skipped) | 33 | 1 | `postgres-adapter.test.ts` runs in CI when `TEST_POSTGRES_URL` is configured |
-| **Frontend (`vitest run --coverage`)** | Passed | 7 passed | 11 | 0 | Runs in `jsdom` with React Testing Library & deterministic reduced-motion setup |
+| **Backend (`vitest run`)** | Passed | 11 passed (1 skipped) | 34 | 1 | `postgres-adapter.test.ts` runs in CI when `TEST_POSTGRES_URL` is configured |
+| **Frontend (`vitest run --coverage`)** | Passed | 8 passed | 13 | 0 | Runs in `jsdom` with React Testing Library & deterministic reduced-motion setup |
 | **Backend Typecheck (`tsc --noEmit`)** | Passed | — | — | — | 0 errors |
 | **Backend Lint (`eslint src tests`)** | Passed | — | — | — | 0 errors, 0 warnings |
 | **Frontend Typecheck (`tsc -b --noEmit`)** | Passed | — | — | — | 0 errors |
