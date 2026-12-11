@@ -2,8 +2,11 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { IDatabaseAdapter } from './db/interfaces';
+import { openApiSpec } from './docs/openapi';
 import { createAuthenticateMiddleware } from './middleware/authMiddleware';
+import { correlationMiddleware } from './middleware/correlationMiddleware';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { createRateLimiter } from './middleware/rateLimitMiddleware';
 import { createAuthRouter } from './routes/authRoutes';
 import { createBookingRouter } from './routes/bookingRoutes';
 import { createEventRouter } from './routes/eventRoutes';
@@ -17,6 +20,8 @@ export interface AppDependencies {
   jwtExpiresIn?: string;
   corsOrigins?: string[];
   now?: () => Date;
+  authRateLimitMax?: number;
+  authRateLimitWindowMs?: number;
 }
 
 function parseCorsOrigins(origins?: string[]): string[] | boolean {
@@ -42,12 +47,18 @@ export function createApp(deps: AppDependencies): Express {
   const eventService = new EventService(deps.db.events, clock);
   const bookingService = new BookingService(deps.db, clock);
   const authenticate = createAuthenticateMiddleware(authService, deps.db.users);
+  const authRateLimiter = createRateLimiter({
+    windowMs: deps.authRateLimitWindowMs ?? 15 * 60 * 1000,
+    maxRequests: deps.authRateLimitMax ?? 60,
+  });
 
   app.use(helmet());
+  app.use(correlationMiddleware);
   app.use(
     cors({
       origin: parseCorsOrigins(deps.corsOrigins),
       credentials: true,
+      exposedHeaders: ['X-Correlation-Id'],
     })
   );
   app.use(express.json({ limit: '1mb' }));
@@ -60,7 +71,11 @@ export function createApp(deps: AppDependencies): Express {
     });
   });
 
-  app.use('/api/auth', createAuthRouter(authService, deps.db.users, authenticate));
+  app.get('/api/openapi.json', (_req, res) => {
+    res.status(200).json(openApiSpec);
+  });
+
+  app.use('/api/auth', authRateLimiter, createAuthRouter(authService, deps.db.users, authenticate));
   app.use('/api/events', authenticate, createEventRouter(eventService, bookingService));
   app.use('/api/bookings', authenticate, createBookingRouter(bookingService));
 

@@ -6,17 +6,21 @@ export const notFoundHandler: RequestHandler = (req, res) => {
     error: {
       code: 'NOT_FOUND',
       message: `Route ${req.method} ${req.originalUrl} not found`,
+      ...(req.correlationId ? { correlationId: req.correlationId } : {}),
     },
   });
 };
 
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
+  const correlationField = req.correlationId ? { correlationId: req.correlationId } : {};
+
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
       error: {
         code: err.code,
         message: err.message,
         ...(err.details !== undefined ? { details: err.details } : {}),
+        ...correlationField,
       },
     });
     return;
@@ -27,19 +31,21 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
       error: {
         code: 'INVALID_JSON',
         message: 'Malformed JSON request body',
+        ...correlationField,
       },
     });
     return;
   }
 
   if (process.env.NODE_ENV !== 'test') {
-    console.error('Unhandled error:', err);
+    console.error('Unhandled error:', { correlationId: req.correlationId, err });
   }
 
   res.status(500).json({
     error: {
       code: 'INTERNAL_SERVER_ERROR',
       message: 'An unexpected error occurred',
+      ...correlationField,
     },
   });
 };

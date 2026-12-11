@@ -32,6 +32,14 @@ export class EventService {
     return this.events.findUpcoming(this.now());
   }
 
+  public async getEventById(id: string): Promise<Event> {
+    const event = await this.events.findById(id);
+    if (!event) {
+      throw new NotFoundError('Event not found');
+    }
+    return event;
+  }
+
   public async searchEvents(filters: EventSearchFilters): Promise<Event[]> {
     if (
       filters.minPrice !== undefined &&

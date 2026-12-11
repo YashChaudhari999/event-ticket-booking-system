@@ -37,6 +37,14 @@ export function createEventRouter(
     })
   );
 
+  router.get(
+    '/:id',
+    asyncHandler(async (req, res) => {
+      const event = await eventService.getEventById(String(req.params.id));
+      res.status(200).json({ event });
+    })
+  );
+
   router.post(
     '/',
     requireRole('admin'),
