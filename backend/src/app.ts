@@ -2,15 +2,19 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { IDatabaseAdapter } from './db/interfaces';
+import { createAuthenticateMiddleware } from './middleware/authMiddleware';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { createAuthRouter } from './routes/authRoutes';
+import { createEventRouter } from './routes/eventRoutes';
 import { AuthService } from './services/authService';
+import { EventService } from './services/eventService';
 
 export interface AppDependencies {
   db: IDatabaseAdapter;
   jwtSecret: string;
   jwtExpiresIn?: string;
   corsOrigins?: string[];
+  now?: () => Date;
 }
 
 function parseCorsOrigins(origins?: string[]): string[] | boolean {
@@ -27,10 +31,14 @@ function parseCorsOrigins(origins?: string[]): string[] | boolean {
  */
 export function createApp(deps: AppDependencies): Express {
   const app = express();
+  const clock = deps.now ?? (() => new Date());
+
   const authService = new AuthService(deps.db.users, {
     jwtSecret: deps.jwtSecret,
     jwtExpiresIn: deps.jwtExpiresIn ?? '7d',
   });
+  const eventService = new EventService(deps.db.events, clock);
+  const authenticate = createAuthenticateMiddleware(authService, deps.db.users);
 
   app.use(helmet());
   app.use(
@@ -50,6 +58,7 @@ export function createApp(deps: AppDependencies): Express {
   });
 
   app.use('/api/auth', createAuthRouter(authService));
+  app.use('/api/events', authenticate, createEventRouter(eventService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
