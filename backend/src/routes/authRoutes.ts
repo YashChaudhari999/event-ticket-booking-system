@@ -1,9 +1,15 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
+import type { IUserRepository } from '../db/interfaces';
+import { UnauthorizedError } from '../errors/AppError';
 import { asyncHandler } from '../middleware/authMiddleware';
-import type { AuthService } from '../services/authService';
+import { toPublicUser, type AuthService } from '../services/authService';
 import { loginSchema, parseWithSchema, registerSchema } from '../validation/schemas';
 
-export function createAuthRouter(authService: AuthService): Router {
+export function createAuthRouter(
+  authService: AuthService,
+  users: IUserRepository,
+  authenticate: RequestHandler
+): Router {
   const router = Router();
 
   router.post(
@@ -21,6 +27,17 @@ export function createAuthRouter(authService: AuthService): Router {
       const input = parseWithSchema(loginSchema, req.body);
       const result = await authService.login(input);
       res.status(200).json(result);
+    })
+  );
+
+  router.get(
+    '/me',
+    authenticate,
+    asyncHandler(async (req, res) => {
+      if (!req.auth) throw new UnauthorizedError();
+      const user = await users.findById(req.auth.id);
+      if (!user) throw new UnauthorizedError();
+      res.status(200).json({ user: toPublicUser(user) });
     })
   );
 

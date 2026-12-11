@@ -60,7 +60,7 @@ export function createApp(deps: AppDependencies): Express {
     });
   });
 
-  app.use('/api/auth', createAuthRouter(authService));
+  app.use('/api/auth', createAuthRouter(authService, deps.db.users, authenticate));
   app.use('/api/events', authenticate, createEventRouter(eventService, bookingService));
   app.use('/api/bookings', authenticate, createBookingRouter(bookingService));
 

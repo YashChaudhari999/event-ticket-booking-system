@@ -10,7 +10,7 @@ export default defineConfig({
       reporter: ['text', 'json-summary', 'html', 'lcov'],
       reportsDirectory: './coverage',
       include: ['src/**/*.ts'],
-      exclude: ['src/server.ts', 'src/types/**', 'src/db/seed.ts'],
+      exclude: ['src/server.ts', 'src/types/**'],
     },
   },
 });
