@@ -9,6 +9,7 @@ interface TicketCardProps {
   event: EventItem;
   isBooking: boolean;
   onBook: (eventId: string, tickets: number) => Promise<void>;
+  onInspect?: (event: EventItem) => void;
 }
 
 const categoryAccentDot: Record<string, string> = {
@@ -18,7 +19,7 @@ const categoryAccentDot: Record<string, string> = {
   theatre: 'bg-[#B45309]',
 };
 
-export function TicketCard({ event, isBooking, onBook }: TicketCardProps) {
+export function TicketCard({ event, isBooking, onBook, onInspect }: TicketCardProps) {
   const [ticketCount, setTicketCount] = useState(1);
 
   const hasStarted = new Date(event.dateTime).getTime() <= Date.now();
@@ -51,7 +52,17 @@ export function TicketCard({ event, isBooking, onBook }: TicketCardProps) {
         </div>
 
         <h2 className="mt-3 text-xl font-semibold leading-snug tracking-tight text-[#1C1917]">
-          {event.name}
+          {onInspect ? (
+            <button
+              type="button"
+              onClick={() => onInspect(event)}
+              className="text-left transition-colors hover:text-[#C2410C]"
+            >
+              {event.name}
+            </button>
+          ) : (
+            event.name
+          )}
         </h2>
 
         <dl className="mt-4 space-y-2 text-sm text-[#57534E]">

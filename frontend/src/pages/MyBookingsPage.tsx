@@ -1,6 +1,6 @@
 import { Calendar, MapPin, QrCode, Ticket, XCircle } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError, apiClient } from '../api/client';
 import { TicketPassModal } from '../components/TicketPassModal';
@@ -25,7 +25,21 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [activePassBooking, setActivePassBooking] = useState<BookingItem | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'confirmed' | 'cancelled'>('all');
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const filteredBookings = useMemo(() => {
+    if (statusFilter === 'all') return bookings;
+    return bookings.filter((b) => b.status === statusFilter);
+  }, [bookings, statusFilter]);
+
+  const confirmedTotal = useMemo(
+    () =>
+      bookings
+        .filter((b) => b.status === 'confirmed')
+        .reduce((sum, b) => sum + b.totalPrice, 0),
+    [bookings]
+  );
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -129,7 +143,39 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
         </div>
       ) : (
         <div className="mt-6 space-y-4">
-          {bookings.map((booking) => {
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Filter bookings by status"
+              className="inline-flex gap-1 rounded-xl border border-[rgba(28,25,23,0.1)] bg-[#EFE9DF]/70 p-1"
+            >
+              {(['all', 'confirmed', 'cancelled'] as const).map((tab) => {
+                const active = statusFilter === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setStatusFilter(tab)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
+                      active
+                        ? 'bg-[#FDFBF7] text-[#1C1917] shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
+                        : 'text-[#57534E] hover:text-[#1C1917]'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="font-mono-tabular text-xs text-[#57534E]">
+              Confirmed spend: <span className="font-medium text-[#1C1917]">{formatCurrency(confirmedTotal)}</span>
+            </p>
+          </div>
+
+          {filteredBookings.map((booking) => {
             const eventDate = booking.event?.dateTime
               ? new Date(booking.event.dateTime).getTime()
               : 0;

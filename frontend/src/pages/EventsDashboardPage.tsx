@@ -2,6 +2,7 @@ import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ApiError, apiClient } from '../api/client';
+import { EventDetailModal } from '../components/EventDetailModal';
 import { TicketCard } from '../components/TicketCard';
 import { ToastBanner, type ToastMessage } from '../components/ToastBanner';
 import { motionTween } from '../lib/motion';
@@ -22,6 +23,7 @@ export function EventsDashboardPage({ apiOverride }: { apiOverride?: DashboardAp
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [bookingEventId, setBookingEventId] = useState<string | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const [name, setName] = useState('');
@@ -148,6 +150,11 @@ export function EventsDashboardPage({ apiOverride }: { apiOverride?: DashboardAp
             ? { ...item, seatsAvailable: outcome.seatsAvailable }
             : item
         )
+      );
+      setSelectedEvent((prev) =>
+        prev && prev.id === eventId
+          ? { ...prev, seatsAvailable: outcome.seatsAvailable }
+          : prev
       );
       showToast(
         'success',
@@ -382,9 +389,19 @@ export function EventsDashboardPage({ apiOverride }: { apiOverride?: DashboardAp
               event={event}
               isBooking={bookingEventId === event.id}
               onBook={handleBook}
+              onInspect={setSelectedEvent}
             />
           ))}
         </div>
+      )}
+
+      {selectedEvent && (
+        <EventDetailModal
+          event={selectedEvent}
+          isBooking={bookingEventId === selectedEvent.id}
+          onBook={handleBook}
+          onClose={() => setSelectedEvent(null)}
+        />
       )}
 
       <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
