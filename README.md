@@ -128,24 +128,21 @@ See [docs/test-report.md](docs/test-report.md) for the complete module-by-module
 
 ---
 
-## Live Deployment Guide (Render + Vercel)
+## Live Deployed Application (Render + Vercel)
 
-### 1. Backend + Managed PostgreSQL on Render (`render.yaml`)
-1. Push this repository to GitHub.
-2. In Render Dashboard, click **New → Blueprint** and select this repository (`render.yaml` provisions `eventcraft-db` PostgreSQL + `eventcraft-api` Node Web Service automatically).
-3. Configure environment variables prompted in Render:
-   - `ADMIN_PASSWORD`: strong password for the seeded admin user.
-   - `CORS_ORIGIN`: your deployed Vercel frontend URL (e.g., `https://eventcraft-app.vercel.app`).
-4. Verify `https://<your-render-service>.onrender.com/api/health` returns `{"status":"ok","database":"postgresql"}`.
+- **Live Frontend SPA (Vercel):** **https://eventcraft-booking.vercel.app**
+- **Live Backend API (Render + PostgreSQL):** **https://eventcraft-api-9whz.onrender.com**
+  - Health check: `https://eventcraft-api-9whz.onrender.com/api/health`
+  - Interactive API explorer: `https://eventcraft-api-9whz.onrender.com/api/docs`
+  - OpenAPI 3.0.3 JSON spec: `https://eventcraft-api-9whz.onrender.com/api/openapi.json`
 
-### 2. Frontend SPA on Vercel (`frontend/vercel.json`)
-1. In Vercel Dashboard, click **Add New → Project** and import the repository.
-2. Set **Root Directory** to `frontend`.
-3. Add Environment Variable:
-   - `VITE_API_BASE_URL` = `https://<your-render-service>.onrender.com`
-4. Deploy (`vercel.json` handles SPA client-side route rewrites for `/my-bookings`, `/admin`, etc.).
+### Deployment Topology (`render.yaml` + `frontend/vercel.json`)
+1. **Backend + Managed PostgreSQL on Render (`render.yaml`):**
+   - Provisions `eventcraft-db` (PostgreSQL) and `eventcraft-api` (Node Web Service running `npm ci --include=dev && npm run build`, health check `/api/health`, `SEED_ON_START=true`, `CORS_ORIGIN` pinned to the Vercel production domain).
+2. **Frontend SPA on Vercel (`frontend/vercel.json`):**
+   - Root Directory set to `frontend`, Vite framework build (`VITE_API_BASE_URL=https://eventcraft-api-9whz.onrender.com`), with SPA client-side route rewrites (`/(.*) -> /index.html`).
 
-*(Update the Live Demo URL here once deployed: `<!-- Add live Vercel URL here -->`)*
+> *Note: Free-tier Render web services spin down after inactivity; the very first API request after idle may take ~20–40s to wake up.*
 
 ---
 
