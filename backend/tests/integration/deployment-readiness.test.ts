@@ -86,4 +86,21 @@ describe('Deployment Readiness (Proxy Rate-Limiting, CORS & Render Blueprint) (R
     expect(content).toContain('--include=dev');
     expect(content).toContain('healthCheckPath: /api/health');
   });
+
+  it('serves an API discovery payload on GET / so Render service URLs return 200 instead of 404', async () => {
+    const app = createApp({
+      db,
+      jwtSecret: 'deploy-readiness-secret-min-32-chars',
+    });
+
+    const res = await request(app).get('/');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      service: 'EventCraft REST API',
+      status: 'ok',
+      health: '/api/health',
+      docs: '/api/docs',
+      openapi: '/api/openapi.json',
+    });
+  });
 });
