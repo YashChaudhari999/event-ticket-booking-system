@@ -57,9 +57,8 @@ async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> 
   });
 
   const contentType = response.headers.get('content-type') ?? '';
-  const data = contentType.includes('application/json')
-    ? await response.json()
-    : null;
+  const isJson = contentType.includes('application/json');
+  const data = isJson ? await response.json() : null;
 
   if (!response.ok) {
     const errObj = data?.error;
@@ -67,6 +66,14 @@ async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> 
       response.status,
       errObj?.code ?? 'REQUEST_FAILED',
       errObj?.message ?? `Request failed with status ${response.status}`
+    );
+  }
+
+  if (response.status !== 204 && !isJson) {
+    throw new ApiError(
+      response.status,
+      'INVALID_RESPONSE',
+      'Unexpected non-JSON response from API. Verify VITE_API_BASE_URL configuration.'
     );
   }
 

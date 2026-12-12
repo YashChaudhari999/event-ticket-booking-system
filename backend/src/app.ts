@@ -24,10 +24,16 @@ export interface AppDependencies {
   authRateLimitWindowMs?: number;
 }
 
+function normalizeOrigin(origin: string): string {
+  return origin.trim().replace(/\/+$/, '');
+}
+
 function parseCorsOrigins(origins?: string[]): string[] | boolean {
-  if (origins && origins.length > 0) return origins;
+  if (origins && origins.length > 0) {
+    return origins.map(normalizeOrigin).filter(Boolean);
+  }
   const envOrigins = process.env.CORS_ORIGIN?.split(',')
-    .map((o) => o.trim())
+    .map(normalizeOrigin)
     .filter(Boolean);
   if (envOrigins && envOrigins.length > 0) return envOrigins;
   return true;
@@ -38,6 +44,7 @@ function parseCorsOrigins(origins?: string[]): string[] | boolean {
  */
 export function createApp(deps: AppDependencies): Express {
   const app = express();
+  app.set('trust proxy', 1);
   const clock = deps.now ?? (() => new Date());
 
   const authService = new AuthService(deps.db.users, {
