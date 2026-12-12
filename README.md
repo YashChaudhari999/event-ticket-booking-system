@@ -44,6 +44,7 @@ A full-stack Event Ticket Booking System built with **Test-Driven Development (R
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
+| `GET` | `/` | Public | Service discovery metadata & documentation links |
 | `GET` | `/api/health` | Public | Database & service health status |
 | `GET` | `/api/openapi.json` | Public | OpenAPI 3.0.3 API specification |
 | `GET` | `/api/docs` | Public | Self-contained interactive API explorer |
@@ -123,7 +124,7 @@ docker compose up --build
   npm run typecheck
   ```
 
-See [docs/test-report.md](docs/test-report.md) for the complete module-by-module coverage breakdown (34 active backend tests + 1 CI PostgreSQL contract test, 22 frontend component/workflow tests).
+See [docs/test-report.md](docs/test-report.md) for the complete module-by-module coverage breakdown (38 active backend tests + 1 CI PostgreSQL contract test, 24 frontend component/workflow tests).
 
 ---
 
