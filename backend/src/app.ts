@@ -70,6 +70,16 @@ export function createApp(deps: AppDependencies): Express {
   );
   app.use(express.json({ limit: '1mb' }));
 
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      service: 'EventCraft REST API',
+      status: 'ok',
+      health: '/api/health',
+      docs: '/api/docs',
+      openapi: '/api/openapi.json',
+    });
+  });
+
   app.get('/api/health', async (_req, res) => {
     const healthy = await deps.db.healthCheck();
     res.status(healthy ? 200 : 503).json({
