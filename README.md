@@ -35,8 +35,8 @@ A full-stack Event Ticket Booking System built with **Test-Driven Development (R
   - **High-Trust Palette & Typography:** Deep Arena Navy header/hero (`#021024` / `#091936`), Signature Cobalt primary CTAs (`#026CDF` / hover `#0255B3`, WCAG AA+ contrast), clean slate-white surfaces (`#F4F6F9` / `#FFFFFF`), and `Plus Jakarta Sans` + `Inter` + `JetBrains Mono` (`tabular-nums`).
   - **Discovery Hero & Dual View Switcher:** Integrated segmented search bar (`Event title` | `Venue or city` | `Date & price` | `Search`), category pills, and instant **Grid Cards** vs **Ticketmaster Horizontal Event Rows** (`TicketRow` with stacked calendar date block `JUN / 15`).
   - **Checkout Hold Timer & Transparent Pricing:** `EventDetailModal` displays an active `08:00` ticket hold countdown timer alongside fee-free pricing breakdowns (`ticketPrice × quantity · No hidden fees`).
-  - **Passbook & Organizer Studio:** `MyBookingsPage` features `All`/`Confirmed`/`Cancelled` filter tabs, `Confirmed spend` totals, two-step cancellation, and a **Digital Admission Pass** modal (deterministic 11×11 SVG matrix, width-preserving `Copy` → `Copied` feedback, RFC 5545 `.ics` calendar download). `AdminConsolePage` includes live catalog filtering, CRUD + seat restocking, and RFC-4180 CSV export.
-- Built with **React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Lucide icons, and Motion** (`React.lazy` + `Suspense` route splitting for `/my-bookings` and `/admin`, honoring `prefers-reduced-motion: reduce`).
+  - **Passbook & Organizer Studio:** `MyBookingsPage` features gliding `All`/`Confirmed`/`Cancelled` filter tabs (`layoutId`), animated numeric `Confirmed spend` totals (`AnimatedNumber`), two-step `popLayout` cancellation swaps, and a **Digital Admission Pass** modal (metallic security strip, deterministic 11×11 SVG matrix, width-preserving `Copy` → `Copied` feedback, RFC 5545 `.ics` calendar download). `AdminConsolePage` includes animated inventory KPIs, live catalog filtering, CRUD + seat restocking, active edit ring highlighting, and RFC-4180 CSV export.
+- Built with **React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Lucide icons, and Motion** (`React.lazy` + `Suspense` route splitting for `/my-bookings` and `/admin`, initial modal focus placement, focus-safe `overflow-clip` cards, `translateX` seat-availability bars, and deterministic `prefers-reduced-motion: reduce` support).
 
 ---
 
@@ -123,7 +123,7 @@ docker compose up --build
   npm run typecheck
   ```
 
-See [docs/test-report.md](docs/test-report.md) for the complete module-by-module coverage breakdown (34 active backend tests + 1 CI PostgreSQL contract test, 16 frontend component/workflow tests).
+See [docs/test-report.md](docs/test-report.md) for the complete module-by-module coverage breakdown (34 active backend tests + 1 CI PostgreSQL contract test, 22 frontend component/workflow tests).
 
 ---
 

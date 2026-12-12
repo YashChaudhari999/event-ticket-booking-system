@@ -7,7 +7,7 @@ Generated from verified post-edit test runs in `backend/` and `frontend/`.
 | Suite | Status | Files | Tests Passed | Skipped | Notes |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Backend (`vitest run`)** | Passed | 11 passed (1 skipped) | 34 | 1 | `postgres-adapter.test.ts` runs in CI when `TEST_POSTGRES_URL` is configured |
-| **Frontend (`vitest run`)** | Passed | 9 passed | 16 | 0 | Runs in `jsdom` with React Testing Library & deterministic reduced-motion setup |
+| **Frontend (`vitest run`)** | Passed | 10 passed | 22 | 0 | Runs in `jsdom` with React Testing Library & deterministic reduced-motion setup (`81.79%` Stmts / Lines v8 coverage) |
 | **Backend Typecheck (`tsc --noEmit`)** | Passed | — | — | — | 0 errors |
 | **Backend Lint (`eslint src tests`)** | Passed | — | — | — | 0 errors, 0 warnings |
 | **Frontend Typecheck (`tsc -b --noEmit`)** | Passed | — | — | — | 0 errors |
@@ -52,6 +52,7 @@ Command: `npm --prefix frontend test`
  ✓ tests/CsvExport.test.tsx (1 test)
  ✓ tests/EventDetailAndPassbookFilters.test.tsx (2 tests)
  ✓ tests/TicketmasterUX.test.tsx (2 tests)
+ ✓ tests/UiCraftEnhancements.test.tsx (6 tests)
 ```
 
 ---
