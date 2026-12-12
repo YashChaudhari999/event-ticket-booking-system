@@ -1,4 +1,4 @@
-import { ArrowRight, Lock, Mail, User as UserIcon } from 'lucide-react';
+import { ArrowRight, Lock, Mail, ShieldCheck, User as UserIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api/client';
@@ -59,63 +59,61 @@ export function AuthPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F7F4EE] px-4 py-10 sm:px-6 lg:py-16">
+    <main className="min-h-screen bg-[#021024] px-4 py-10 text-white sm:px-6 lg:py-16">
       <div className="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
         <section className="space-y-6">
-          <div className="inline-flex items-center gap-2.5 text-[#C2410C]">
+          <div className="inline-flex items-center gap-2.5">
             <svg
               aria-hidden="true"
               width="28"
               height="28"
               viewBox="0 0 24 24"
               fill="none"
+              className="text-[#026CDF]"
             >
+              <rect x="2" y="4" width="20" height="16" rx="4" fill="currentColor" />
               <path
-                d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-2.1a2.4 2.4 0 0 0 0-4.8V7.5Z"
-                stroke="currentColor"
-                strokeWidth="1.75"
-              />
-              <path
-                d="M9 5.5v13"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeDasharray="2.5 2.5"
+                d="M7.5 9.5h9M12 9.5v6"
+                stroke="#FFFFFF"
+                strokeWidth="2"
+                strokeLinecap="round"
               />
             </svg>
-            <span className="text-lg font-semibold tracking-tight text-[#1C1917]">
+            <span className="font-display text-xl font-bold tracking-tight text-white">
               EventCraft Box Office
             </span>
           </div>
 
-          <h1 className="text-4xl leading-[1.06] tracking-tight text-[#1C1917] sm:text-5xl">
-            Reserve seats for live concerts, summits, sports, and stage shows.
+          <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl">
+            Live concerts, sports, theatre, and summits — verified at face value.
           </h1>
 
-          <p className="max-w-lg text-base leading-relaxed text-[#57534E]">
-            Browse verified upcoming events, lock in transparent ticket pricing at booking time,
-            and manage cancellations directly from your passbook.
+          <p className="max-w-lg text-base leading-relaxed text-slate-300">
+            Browse real-time seat inventory, lock tickets during an 8-minute hold window, and
+            access mobile admission passes with instant calendar export.
           </p>
 
-          <div className="rounded-2xl border border-[rgba(28,25,23,0.11)] bg-[#FDFBF7] p-5 shadow-[0_1px_3px_rgba(28,25,23,0.04)]">
-            <h2 className="text-sm font-medium text-[#1C1917]">
-              Quick preview accounts (seeded for evaluation)
-            </h2>
-            <p className="mt-1 text-xs text-[#78716C]">
-              Register a fresh account on the right, or populate a seeded role to inspect user
+          <div className="rounded-2xl border border-white/15 bg-[#091936] p-5">
+            <div className="flex items-center gap-2 text-sm font-semibold text-white">
+              <ShieldCheck className="h-4 w-4 text-[#60A5FA]" strokeWidth={2} />
+              <span>Quick preview accounts (seeded for evaluation)</span>
+            </div>
+            <p className="mt-1 text-xs text-slate-300">
+              Create your own account on the right, or populate a seeded role to inspect attendee
               booking and admin inventory workflows.
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               <button
                 type="button"
                 onClick={() => applyDemoCredentials('demo@eventcraft.local', 'Demo@12345')}
-                className="rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#EFE9DF]/70 px-3 py-1.5 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF]"
+                className="rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
               >
                 Use attendee account
               </button>
               <button
                 type="button"
                 onClick={() => applyDemoCredentials('admin@eventcraft.local', 'Admin@12345')}
-                className="rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#EFE9DF]/70 px-3 py-1.5 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF]"
+                className="rounded-lg border border-[#026CDF]/60 bg-[#026CDF]/25 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#026CDF]/40"
               >
                 Use admin studio account
               </button>
@@ -127,12 +125,12 @@ export function AuthPage() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={motionTween.entrance}
-          className="rounded-2xl border border-[rgba(28,25,23,0.11)] bg-[#FDFBF7] p-6 shadow-[0_8px_24px_rgba(28,25,23,0.05)] sm:p-8"
+          className="rounded-2xl border border-[#DCE2EC] bg-white p-6 text-[#12161F] shadow-[0_24px_60px_rgba(0,0,0,0.35)] sm:p-8"
         >
           <div
             role="tablist"
             aria-label="Authentication mode"
-            className="grid grid-cols-2 gap-1 rounded-xl border border-[rgba(28,25,23,0.1)] bg-[#EFE9DF]/70 p-1"
+            className="grid grid-cols-2 gap-1 rounded-xl border border-[#DCE2EC] bg-[#F0F3F8] p-1"
           >
             {(['login', 'register'] as const).map((tab) => {
               const active = mode === tab;
@@ -143,15 +141,15 @@ export function AuthPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => switchMode(tab)}
-                  className={`relative rounded-lg py-2 text-sm font-medium transition-colors ${
-                    active ? 'text-[#1C1917]' : 'text-[#57534E] hover:text-[#1C1917]'
+                  className={`relative rounded-lg py-2 text-sm font-semibold transition-colors ${
+                    active ? 'text-[#12161F]' : 'text-[#475569] hover:text-[#12161F]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="auth-mode-pill"
                       transition={motionSpring.highlight}
-                      className="absolute inset-0 rounded-lg bg-[#FDFBF7] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                      className="absolute inset-0 rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
                       aria-hidden="true"
                     />
                   )}
@@ -174,13 +172,13 @@ export function AuthPage() {
           >
             {mode === 'register' && (
               <div>
-                <label htmlFor="auth-name" className="block text-sm font-medium text-[#1C1917]">
+                <label htmlFor="auth-name" className="block text-sm font-semibold text-[#12161F]">
                   Full name
                 </label>
                 <div className="relative mt-1.5">
                   <UserIcon
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]"
-                    strokeWidth={1.5}
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                    strokeWidth={1.75}
                   />
                   <input
                     id="auth-name"
@@ -191,20 +189,20 @@ export function AuthPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Riya Sharma"
-                    className="h-10 w-full rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#FDFBF7] pl-9 pr-3 text-sm text-[#1C1917] placeholder:text-[#78716C]/70"
+                    className="h-10 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] pl-9 pr-3 text-sm text-[#12161F] placeholder:text-[#64748B]/70"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label htmlFor="auth-email" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="auth-email" className="block text-sm font-semibold text-[#12161F]">
                 Email address
               </label>
               <div className="relative mt-1.5">
                 <Mail
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]"
-                  strokeWidth={1.5}
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                  strokeWidth={1.75}
                 />
                 <input
                   id="auth-email"
@@ -215,19 +213,19 @@ export function AuthPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="h-10 w-full rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#FDFBF7] pl-9 pr-3 text-sm text-[#1C1917] placeholder:text-[#78716C]/70"
+                  className="h-10 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] pl-9 pr-3 text-sm text-[#12161F] placeholder:text-[#64748B]/70"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="auth-password" className="block text-sm font-medium text-[#1C1917]">
+              <label htmlFor="auth-password" className="block text-sm font-semibold text-[#12161F]">
                 Password
               </label>
               <div className="relative mt-1.5">
                 <Lock
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]"
-                  strokeWidth={1.5}
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                  strokeWidth={1.75}
                 />
                 <input
                   id="auth-password"
@@ -239,7 +237,7 @@ export function AuthPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'register' ? 'At least 6 characters' : 'Enter your password'}
-                  className="h-10 w-full rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#FDFBF7] pl-9 pr-3 text-sm text-[#1C1917] placeholder:text-[#78716C]/70"
+                  className="h-10 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] pl-9 pr-3 text-sm text-[#12161F] placeholder:text-[#64748B]/70"
                 />
               </div>
             </div>
@@ -247,7 +245,7 @@ export function AuthPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-lg border border-[#B91C1C]/25 bg-[#B91C1C]/8 px-3.5 py-2.5 text-sm text-[#991B1B]"
+                className="rounded-lg border border-[#DC2626]/25 bg-[#DC2626]/8 px-3.5 py-2.5 text-sm text-[#B91C1C]"
               >
                 {error}
               </div>
@@ -258,7 +256,7 @@ export function AuthPage() {
               disabled={submitting}
               whileTap={submitting ? undefined : { transform: `scale(${motionScale.press})` }}
               transition={motionSpring.press}
-              className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#C2410C] px-4 text-sm font-medium text-white transition-colors hover:bg-[#9A3412] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#026CDF] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0255B3] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>
                 {submitting
@@ -269,7 +267,7 @@ export function AuthPage() {
                     ? 'Sign in'
                     : 'Create account'}
               </span>
-              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+              <ArrowRight className="h-4 w-4" strokeWidth={2} />
             </motion.button>
           </motion.form>
         </motion.section>

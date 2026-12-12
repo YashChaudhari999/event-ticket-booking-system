@@ -6,7 +6,7 @@ import { ApiError, apiClient } from '../api/client';
 import { TicketPassModal } from '../components/TicketPassModal';
 import { ToastBanner, type ToastMessage } from '../components/ToastBanner';
 import { useAuth } from '../context/AuthContext';
-import { formatCurrency, formatEventDate } from '../lib/format';
+import { formatCurrency, formatEventDate, getDateBadgeParts } from '../lib/format';
 import { motionScale, motionSpring, motionTween } from '../lib/motion';
 import type { BookingItem } from '../types/api';
 
@@ -90,20 +90,20 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={motionTween.entrance}
-        className="flex flex-col justify-between gap-3 border-b border-[rgba(28,25,23,0.1)] pb-6 sm:flex-row sm:items-end"
+        className="flex flex-col justify-between gap-3 border-b border-[#DCE2EC] pb-6 sm:flex-row sm:items-end"
       >
         <div>
-          <h1 className="text-3xl tracking-tight text-[#1C1917] sm:text-4xl">
+          <h1 className="text-3xl font-bold tracking-tight text-[#12161F] sm:text-4xl">
             My Bookings
           </h1>
-          <p className="mt-1.5 text-sm text-[#57534E]">
-            Your reserved tickets with booking-time total pricing and cancellation eligibility.
+          <p className="mt-1.5 text-sm text-[#475569]">
+            Your verified tickets, digital gate passes, and cancellation options.
           </p>
         </div>
 
         <Link
           to="/"
-          className="inline-flex items-center gap-2 self-start rounded-lg border border-[rgba(28,25,23,0.12)] bg-[#FDFBF7] px-3.5 py-2 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF] sm:self-auto"
+          className="inline-flex items-center gap-2 self-start rounded-lg border border-[#DCE2EC] bg-white px-3.5 py-2 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#F0F3F8] sm:self-auto"
         >
           Browse upcoming events
         </Link>
@@ -112,7 +112,7 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
       {error && (
         <div
           role="alert"
-          className="mt-6 rounded-xl border border-[#B91C1C]/25 bg-[#FDFBF7] p-4 text-sm text-[#991B1B]"
+          className="mt-6 rounded-xl border border-[#DC2626]/25 bg-white p-4 text-sm text-[#B91C1C]"
         >
           {error}
         </div>
@@ -123,20 +123,20 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
           {[1, 2].map((item) => (
             <div
               key={item}
-              className="h-32 rounded-2xl border border-[rgba(28,25,23,0.08)] bg-[#FDFBF7]/70"
+              className="h-32 rounded-xl border border-[#DCE2EC] bg-white/80"
             />
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-[rgba(28,25,23,0.1)] bg-[#FDFBF7] p-10 text-center">
-          <Ticket className="mx-auto h-8 w-8 text-[#78716C]" strokeWidth={1.5} />
-          <h2 className="mt-3 text-lg font-semibold text-[#1C1917]">No bookings yet</h2>
-          <p className="mt-1 text-sm text-[#57534E]">
+        <div className="mt-8 rounded-xl border border-[#DCE2EC] bg-white p-10 text-center">
+          <Ticket className="mx-auto h-8 w-8 text-[#64748B]" strokeWidth={1.75} />
+          <h2 className="mt-3 text-lg font-bold text-[#12161F]">No bookings yet</h2>
+          <p className="mt-1 text-sm text-[#475569]">
             Explore upcoming events and reserve tickets to see your passes here.
           </p>
           <Link
             to="/"
-            className="mt-4 inline-flex rounded-lg bg-[#C2410C] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#9A3412]"
+            className="mt-4 inline-flex rounded-lg bg-[#026CDF] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0255B3]"
           >
             Find an event
           </Link>
@@ -147,7 +147,7 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
             <div
               role="tablist"
               aria-label="Filter bookings by status"
-              className="inline-flex gap-1 rounded-xl border border-[rgba(28,25,23,0.1)] bg-[#EFE9DF]/70 p-1"
+              className="inline-flex gap-1 rounded-xl border border-[#DCE2EC] bg-[#E8ECF2] p-1"
             >
               {(['all', 'confirmed', 'cancelled'] as const).map((tab) => {
                 const active = statusFilter === tab;
@@ -158,10 +158,10 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setStatusFilter(tab)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors ${
                       active
-                        ? 'bg-[#FDFBF7] text-[#1C1917] shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
-                        : 'text-[#57534E] hover:text-[#1C1917]'
+                        ? 'bg-white text-[#12161F] shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                        : 'text-[#475569] hover:text-[#12161F]'
                     }`}
                   >
                     {tab}
@@ -170,8 +170,11 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
               })}
             </div>
 
-            <p className="font-mono-tabular text-xs text-[#57534E]">
-              Confirmed spend: <span className="font-medium text-[#1C1917]">{formatCurrency(confirmedTotal)}</span>
+            <p className="font-mono-tabular text-xs text-[#475569]">
+              Confirmed spend:{' '}
+              <span className="font-bold text-[#12161F]">
+                {formatCurrency(confirmedTotal)}
+              </span>
             </p>
           </div>
 
@@ -179,6 +182,9 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
             const eventDate = booking.event?.dateTime
               ? new Date(booking.event.dateTime).getTime()
               : 0;
+            const dateParts = booking.event
+              ? getDateBadgeParts(booking.event.dateTime)
+              : null;
             const canCancel =
               booking.status === 'confirmed' && eventDate > Date.now();
             const isConfirming = confirmingId === booking.id;
@@ -187,55 +193,68 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
             return (
               <article
                 key={booking.id}
-                className="rounded-2xl border border-[rgba(28,25,23,0.11)] bg-[#FDFBF7] p-5 shadow-[0_1px_2px_rgba(28,25,23,0.03)] sm:p-6"
+                className="rounded-xl border border-[#DCE2EC] bg-white p-5 shadow-[0_1px_2px_rgba(2,16,36,0.04)] sm:p-6"
               >
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span
-                        className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium ${
-                          booking.status === 'confirmed'
-                            ? 'bg-[#15803D]/12 text-[#15803D]'
-                            : 'bg-[#B91C1C]/10 text-[#991B1B]'
-                        }`}
-                      >
-                        {booking.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}
-                      </span>
-                      {booking.event && (
-                        <span className="font-mono-tabular text-xs text-[#78716C]">
-                          {booking.event.eventCode}
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div className="flex min-w-0 flex-1 items-start gap-4">
+                    {dateParts && (
+                      <div className="hidden h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg border border-[#DCE2EC] bg-[#F0F3F8] text-center sm:flex">
+                        <span className="text-[10px] font-bold tracking-wider text-[#026CDF]">
+                          {dateParts.month}
                         </span>
-                      )}
-                    </div>
-
-                    <h2 className="text-xl font-semibold text-[#1C1917]">
-                      {booking.event?.name ?? 'Event removed'}
-                    </h2>
-
-                    {booking.event && (
-                      <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-[#57534E]">
-                        <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="h-4 w-4 text-[#78716C]" strokeWidth={1.5} />
-                          {booking.event.venue}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 tabular-nums">
-                          <Calendar className="h-4 w-4 text-[#78716C]" strokeWidth={1.5} />
-                          {formatEventDate(booking.event.dateTime)}
+                        <span className="font-mono-tabular text-lg font-bold leading-tight text-[#12161F]">
+                          {dateParts.day}
                         </span>
                       </div>
                     )}
 
-                    <p className="text-xs text-[#78716C] tabular-nums">
-                      Booked on {formatEventDate(booking.bookedAt)}
-                    </p>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span
+                          className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold ${
+                            booking.status === 'confirmed'
+                              ? 'bg-[#15803D]/12 text-[#15803D]'
+                              : 'bg-[#DC2626]/10 text-[#DC2626]'
+                          }`}
+                        >
+                          {booking.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}
+                        </span>
+                        {booking.event && (
+                          <span className="font-mono-tabular text-xs text-[#64748B]">
+                            {booking.event.eventCode}
+                          </span>
+                        )}
+                      </div>
+
+                      <h2 className="text-lg font-bold text-[#12161F]">
+                        {booking.event?.name ?? 'Event removed'}
+                      </h2>
+
+                      {booking.event && (
+                        <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-[#475569]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <MapPin className="h-4 w-4 text-[#64748B]" strokeWidth={1.75} />
+                            {booking.event.venue}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 tabular-nums">
+                            <Calendar className="h-4 w-4 text-[#64748B]" strokeWidth={1.75} />
+                            {formatEventDate(booking.event.dateTime)}
+                          </span>
+                        </div>
+                      )}
+
+                      <p className="text-xs text-[#64748B] tabular-nums">
+                        Booked on {formatEventDate(booking.bookedAt)}
+                      </p>
+                    </div>
                   </div>
 
                   <div className="flex flex-col items-start gap-3 sm:items-end">
                     <div className="sm:text-right">
-                      <p className="font-mono-tabular text-xl font-medium text-[#1C1917]">
+                      <p className="font-mono-tabular text-xl font-bold text-[#12161F]">
                         {formatCurrency(booking.totalPrice)}
                       </p>
-                      <p className="font-mono-tabular text-xs text-[#57534E]">
+                      <p className="font-mono-tabular text-xs text-[#475569]">
                         {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}
                       </p>
                     </div>
@@ -247,9 +266,9 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
                           onClick={() => setActivePassBooking(booking)}
                           whileTap={{ transform: `scale(${motionScale.press})` }}
                           transition={motionSpring.press}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#EFE9DF]/70 px-3.5 py-2 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF]"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#026CDF] px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0255B3]"
                         >
-                          <QrCode className="h-4 w-4 text-[#C2410C]" strokeWidth={1.5} />
+                          <QrCode className="h-4 w-4" strokeWidth={1.75} />
                           View pass
                         </motion.button>
                       )}
@@ -260,9 +279,9 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
                           onClick={() => setConfirmingId(booking.id)}
                           whileTap={{ transform: `scale(${motionScale.press})` }}
                           transition={motionSpring.press}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#B91C1C]/30 bg-[#FDFBF7] px-3.5 py-2 text-sm font-medium text-[#B91C1C] transition-colors hover:bg-[#B91C1C]/8"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#DC2626]/30 bg-white px-3.5 py-2 text-sm font-semibold text-[#DC2626] transition-colors hover:bg-[#DC2626]/8"
                         >
-                          <XCircle className="h-4 w-4" strokeWidth={1.5} />
+                          <XCircle className="h-4 w-4" strokeWidth={1.75} />
                           Cancel booking
                         </motion.button>
                       )}
@@ -274,7 +293,7 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
                           type="button"
                           disabled={isCancelling}
                           onClick={() => setConfirmingId(null)}
-                          className="rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#EFE9DF] px-3 py-1.5 text-xs font-medium text-[#1C1917]"
+                          className="rounded-lg border border-[#DCE2EC] bg-[#F0F3F8] px-3 py-1.5 text-xs font-semibold text-[#12161F]"
                         >
                           Keep booking
                         </button>
@@ -282,7 +301,7 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
                           type="button"
                           disabled={isCancelling}
                           onClick={() => void handleConfirmCancel(booking.id)}
-                          className="rounded-lg bg-[#B91C1C] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#991B1B] disabled:opacity-60"
+                          className="rounded-lg bg-[#DC2626] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#B91C1C] disabled:opacity-60"
                         >
                           {isCancelling ? 'Cancelling...' : 'Confirm cancellation'}
                         </button>

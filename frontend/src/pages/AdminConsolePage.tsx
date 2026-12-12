@@ -180,14 +180,14 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={motionTween.entrance}
-        className="border-b border-[rgba(28,25,23,0.1)] pb-6"
+        className="border-b border-[#DCE2EC] pb-6"
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-3xl tracking-tight text-[#1C1917] sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-[#12161F] sm:text-4xl">
               Admin Studio
             </h1>
-            <p className="mt-1.5 text-sm text-[#57534E]">
+            <p className="mt-1.5 text-sm text-[#475569]">
               Create events, adjust capacities, update schedules, and manage seat inventory.
             </p>
           </div>
@@ -196,49 +196,49 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
             type="button"
             disabled={events.length === 0}
             onClick={() => downloadEventsCsv(events)}
-            className="inline-flex h-10 items-center gap-2 self-start rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#FDFBF7] px-3.5 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF] disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+            className="inline-flex h-10 items-center gap-2 self-start rounded-lg border border-[#DCE2EC] bg-white px-3.5 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#F0F3F8] disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
           >
-            <Download className="h-4 w-4 text-[#57534E]" strokeWidth={1.5} />
+            <Download className="h-4 w-4 text-[#475569]" strokeWidth={1.75} />
             Export CSV
           </button>
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-[rgba(28,25,23,0.1)] bg-[#FDFBF7] p-4">
-            <p className="text-xs text-[#78716C]">Total events</p>
-            <p className="font-mono-tabular mt-1 text-2xl font-medium text-[#1C1917]">
+          <div className="rounded-xl border border-[#DCE2EC] bg-white p-4">
+            <p className="text-xs font-medium text-[#64748B]">Total events</p>
+            <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#12161F]">
               {events.length}
             </p>
-            <p className="mt-0.5 text-xs text-[#57534E]">{upcomingCount} upcoming</p>
+            <p className="mt-0.5 text-xs text-[#475569]">{upcomingCount} upcoming</p>
           </div>
-          <div className="rounded-xl border border-[rgba(28,25,23,0.1)] bg-[#FDFBF7] p-4">
-            <p className="text-xs text-[#78716C]">Available seats</p>
-            <p className="font-mono-tabular mt-1 text-2xl font-medium text-[#1C1917]">
+          <div className="rounded-xl border border-[#DCE2EC] bg-white p-4">
+            <p className="text-xs font-medium text-[#64748B]">Available seats</p>
+            <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#026CDF]">
               {totalSeats}
             </p>
-            <p className="mt-0.5 text-xs text-[#57534E]">Across catalog</p>
+            <p className="mt-0.5 text-xs text-[#475569]">Across catalog</p>
           </div>
-          <div className="rounded-xl border border-[rgba(28,25,23,0.1)] bg-[#FDFBF7] p-4">
-            <p className="text-xs text-[#78716C]">Sold out</p>
-            <p className="font-mono-tabular mt-1 text-2xl font-medium text-[#C2410C]">
+          <div className="rounded-xl border border-[#DCE2EC] bg-white p-4">
+            <p className="text-xs font-medium text-[#64748B]">Sold out</p>
+            <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#DC2626]">
               {soldOutCount}
             </p>
-            <p className="mt-0.5 text-xs text-[#57534E]">Needs seat restock</p>
+            <p className="mt-0.5 text-xs text-[#475569]">Needs seat restock</p>
           </div>
         </div>
       </motion.section>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[360px_1fr]">
-        <section className="h-fit rounded-2xl border border-[rgba(28,25,23,0.11)] bg-[#FDFBF7] p-5 shadow-[0_1px_3px_rgba(28,25,23,0.04)]">
+        <section className="h-fit rounded-xl border border-[#DCE2EC] bg-white p-5 shadow-[0_1px_3px_rgba(2,16,36,0.04)]">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-[#1C1917]">
+            <h2 className="text-lg font-bold text-[#12161F]">
               {editingId ? 'Edit event' : 'Create new event'}
             </h2>
             {editingId && (
               <button
                 type="button"
                 onClick={cancelEdit}
-                className="text-xs font-medium text-[#57534E] hover:text-[#1C1917]"
+                className="text-xs font-semibold text-[#026CDF] hover:underline"
               >
                 Cancel edit
               </button>
@@ -247,7 +247,7 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
 
           <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
             <div>
-              <label htmlFor="evt-code" className="block text-xs font-medium text-[#1C1917]">
+              <label htmlFor="evt-code" className="block text-xs font-semibold text-[#12161F]">
                 Event code
               </label>
               <input
@@ -256,12 +256,12 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                 value={form.eventCode}
                 onChange={(e) => setForm({ ...form, eventCode: e.target.value })}
                 placeholder="CONF-2027-09"
-                className="font-mono-tabular mt-1 h-9 w-full rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#F7F4EE]/50 px-3 text-sm text-[#1C1917]"
+                className="font-mono-tabular mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-3 text-sm text-[#12161F]"
               />
             </div>
 
             <div>
-              <label htmlFor="evt-name" className="block text-xs font-medium text-[#1C1917]">
+              <label htmlFor="evt-name" className="block text-xs font-semibold text-[#12161F]">
                 Event name
               </label>
               <input
@@ -270,12 +270,12 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Autumn Jazz Quartet"
-                className="mt-1 h-9 w-full rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#F7F4EE]/50 px-3 text-sm text-[#1C1917]"
+                className="mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-3 text-sm text-[#12161F]"
               />
             </div>
 
             <div>
-              <label htmlFor="evt-venue" className="block text-xs font-medium text-[#1C1917]">
+              <label htmlFor="evt-venue" className="block text-xs font-semibold text-[#12161F]">
                 Venue
               </label>
               <input
@@ -284,20 +284,20 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                 value={form.venue}
                 onChange={(e) => setForm({ ...form, venue: e.target.value })}
                 placeholder="Tagore Hall, Ahmedabad"
-                className="mt-1 h-9 w-full rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#F7F4EE]/50 px-3 text-sm text-[#1C1917]"
+                className="mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-3 text-sm text-[#12161F]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="evt-category" className="block text-xs font-medium text-[#1C1917]">
+                <label htmlFor="evt-category" className="block text-xs font-semibold text-[#12161F]">
                   Category
                 </label>
                 <select
                   id="evt-category"
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="mt-1 h-9 w-full rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#F7F4EE]/50 px-2.5 text-sm text-[#1C1917]"
+                  className="mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-2.5 text-sm text-[#12161F]"
                 >
                   <option value="concert">Concert</option>
                   <option value="conference">Conference</option>
@@ -306,7 +306,7 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                 </select>
               </div>
               <div>
-                <label htmlFor="evt-price" className="block text-xs font-medium text-[#1C1917]">
+                <label htmlFor="evt-price" className="block text-xs font-semibold text-[#12161F]">
                   Price ($)
                 </label>
                 <input
@@ -317,14 +317,14 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                   required
                   value={form.ticketPrice}
                   onChange={(e) => setForm({ ...form, ticketPrice: e.target.value })}
-                  className="font-mono-tabular mt-1 h-9 w-full rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#F7F4EE]/50 px-3 text-sm text-[#1C1917]"
+                  className="font-mono-tabular mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-3 text-sm text-[#12161F]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="evt-datetime" className="block text-xs font-medium text-[#1C1917]">
+                <label htmlFor="evt-datetime" className="block text-xs font-semibold text-[#12161F]">
                   Date & time
                 </label>
                 <input
@@ -333,11 +333,11 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                   required
                   value={form.dateTime}
                   onChange={(e) => setForm({ ...form, dateTime: e.target.value })}
-                  className="mt-1 h-9 w-full rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#F7F4EE]/50 px-2.5 text-xs text-[#1C1917]"
+                  className="mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-2.5 text-xs text-[#12161F]"
                 />
               </div>
               <div>
-                <label htmlFor="evt-seats" className="block text-xs font-medium text-[#1C1917]">
+                <label htmlFor="evt-seats" className="block text-xs font-semibold text-[#12161F]">
                   Seats
                 </label>
                 <input
@@ -348,7 +348,7 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                   required
                   value={form.seatsAvailable}
                   onChange={(e) => setForm({ ...form, seatsAvailable: e.target.value })}
-                  className="font-mono-tabular mt-1 h-9 w-full rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#F7F4EE]/50 px-3 text-sm text-[#1C1917]"
+                  className="font-mono-tabular mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-3 text-sm text-[#12161F]"
                 />
               </div>
             </div>
@@ -358,9 +358,9 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
               disabled={saving}
               whileTap={saving ? undefined : { transform: `scale(${motionScale.press})` }}
               transition={motionSpring.press}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#C2410C] px-4 text-sm font-medium text-white transition-colors hover:bg-[#9A3412] disabled:opacity-60"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#026CDF] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0255B3] disabled:opacity-60"
             >
-              <PlusCircle className="h-4 w-4" strokeWidth={1.75} />
+              <PlusCircle className="h-4 w-4" strokeWidth={2} />
               {saving ? 'Saving...' : editingId ? 'Save event changes' : 'Publish event'}
             </motion.button>
           </form>
@@ -370,8 +370,8 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
           {events.length > 0 && (
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]"
-                strokeWidth={1.5}
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                strokeWidth={1.75}
               />
               <input
                 id="admin-catalog-filter"
@@ -380,41 +380,43 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                 value={catalogQuery}
                 onChange={(e) => setCatalogQuery(e.target.value)}
                 placeholder="Filter catalog by event code, title, or venue"
-                className="h-10 w-full rounded-xl border border-[rgba(28,25,23,0.12)] bg-[#FDFBF7] pl-9 pr-3 text-sm text-[#1C1917] placeholder:text-[#78716C]"
+                className="h-10 w-full rounded-xl border border-[#DCE2EC] bg-white pl-9 pr-3 text-sm text-[#12161F] placeholder:text-[#64748B]"
               />
             </div>
           )}
 
           {loading ? (
-            <div className="h-48 rounded-2xl border border-[rgba(28,25,23,0.08)] bg-[#FDFBF7]/70" />
+            <div className="h-48 rounded-xl border border-[#DCE2EC] bg-white/80" />
           ) : events.length === 0 ? (
-            <div className="rounded-2xl border border-[rgba(28,25,23,0.1)] bg-[#FDFBF7] p-8 text-center text-sm text-[#57534E]">
+            <div className="rounded-xl border border-[#DCE2EC] bg-white p-8 text-center text-sm text-[#475569]">
               No events created yet. Publish your first event using the form.
             </div>
           ) : filteredEvents.length === 0 ? (
-            <div className="rounded-2xl border border-[rgba(28,25,23,0.1)] bg-[#FDFBF7] p-8 text-center text-sm text-[#57534E]">
+            <div className="rounded-xl border border-[#DCE2EC] bg-white p-8 text-center text-sm text-[#475569]">
               No events match "{catalogQuery}".
             </div>
           ) : (
             filteredEvents.map((event) => (
               <article
                 key={event.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-[rgba(28,25,23,0.11)] bg-[#FDFBF7] p-5 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-xl border border-[#DCE2EC] bg-white p-5 sm:flex-row sm:items-center"
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono-tabular rounded border border-[rgba(28,25,23,0.1)] bg-[#EFE9DF] px-2 py-0.5 text-xs text-[#57534E]">
+                    <span className="font-mono-tabular rounded border border-[#DCE2EC] bg-[#F0F3F8] px-2 py-0.5 text-xs text-[#475569]">
                       {event.eventCode}
                     </span>
-                    <span className="text-xs capitalize text-[#78716C]">{event.category}</span>
+                    <span className="text-xs font-medium capitalize text-[#026CDF]">
+                      {event.category}
+                    </span>
                   </div>
-                  <h3 className="text-base font-semibold text-[#1C1917]">{event.name}</h3>
-                  <p className="text-xs text-[#57534E]">
+                  <h3 className="text-base font-bold text-[#12161F]">{event.name}</h3>
+                  <p className="text-xs text-[#475569]">
                     {event.venue} — <span className="whitespace-nowrap">{formatEventDate(event.dateTime)}</span>
                   </p>
-                  <div className="font-mono-tabular flex flex-wrap gap-4 text-xs text-[#1C1917]">
-                    <span>{formatCurrency(event.ticketPrice)}</span>
-                    <span className="text-[#57534E]">{event.seatsAvailable} seats available</span>
+                  <div className="font-mono-tabular flex flex-wrap gap-4 text-xs text-[#12161F]">
+                    <span className="font-semibold">{formatCurrency(event.ticketPrice)}</span>
+                    <span className="text-[#475569]">{event.seatsAvailable} seats available</span>
                   </div>
                 </div>
 
@@ -431,14 +433,14 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                       onChange={(e) =>
                         setSeatInputs((prev) => ({ ...prev, [event.id]: e.target.value }))
                       }
-                      className="font-mono-tabular h-9 w-16 rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#F7F4EE] px-2 text-center text-sm text-[#1C1917]"
+                      className="font-mono-tabular h-9 w-16 rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-2 text-center text-sm text-[#12161F]"
                     />
                     <button
                       type="button"
                       onClick={() => void handleAddSeats(event.id)}
-                      className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#EFE9DF] px-3 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#E5DEC9]"
+                      className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-lg border border-[#DCE2EC] bg-[#F0F3F8] px-3 text-xs font-semibold text-[#12161F] transition-colors hover:bg-[#E2E8F0]"
                     >
-                      <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      <Plus className="h-3.5 w-3.5" strokeWidth={2} />
                       Add seats
                     </button>
                   </div>
@@ -447,9 +449,9 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                     type="button"
                     onClick={() => startEdit(event)}
                     aria-label={`Edit ${event.name}`}
-                    className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-lg border border-[rgba(28,25,23,0.12)] bg-[#FDFBF7] px-3 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF]"
+                    className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-lg border border-[#DCE2EC] bg-white px-3 text-xs font-semibold text-[#12161F] transition-colors hover:bg-[#F0F3F8]"
                   >
-                    <Pencil className="h-3.5 w-3.5 text-[#57534E]" strokeWidth={1.5} />
+                    <Pencil className="h-3.5 w-3.5 text-[#475569]" strokeWidth={1.75} />
                     Edit
                   </button>
 
@@ -457,9 +459,9 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
                     type="button"
                     onClick={() => void handleDelete(event)}
                     aria-label={`Delete ${event.name}`}
-                    className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-lg border border-[#B91C1C]/25 bg-[#FDFBF7] px-3 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#B91C1C]/8"
+                    className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-lg border border-[#DC2626]/25 bg-white px-3 text-xs font-semibold text-[#DC2626] transition-colors hover:bg-[#DC2626]/8"
                   >
-                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                     Delete
                   </button>
                 </div>

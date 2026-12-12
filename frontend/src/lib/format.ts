@@ -20,6 +20,31 @@ export function formatEventDate(isoString: string): string {
   }).format(date);
 }
 
+export function getDateBadgeParts(isoString: string): {
+  month: string;
+  day: string;
+  weekday: string;
+  time: string;
+} {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) {
+    return { month: 'TBD', day: '--', weekday: 'TBD', time: '--' };
+  }
+  return {
+    month: new Intl.DateTimeFormat('en-US', { month: 'short' }).format(date).toUpperCase(),
+    day: new Intl.DateTimeFormat('en-US', { day: '2-digit' }).format(date),
+    weekday: new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(date),
+    time: new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(date),
+  };
+}
+
+export function formatCountdown(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
 export function formatShortDate(isoString: string): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return '—';

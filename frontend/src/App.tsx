@@ -26,7 +26,7 @@ function AppRoutes() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F4EE] text-sm text-[#57534E]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F4F6F9] text-sm text-[#475569]">
         Verifying session...
       </div>
     );
@@ -41,7 +41,7 @@ function AppRoutes() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F4EE] text-[#1C1917]">
+    <div className="min-h-screen bg-[#F4F6F9] text-[#12161F]">
       <Navbar />
       <Suspense fallback={<PageFallback />}>
         <Routes>

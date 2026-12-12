@@ -48,7 +48,7 @@ export function TicketPassModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#021024]/60 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <motion.div
@@ -67,14 +67,14 @@ export function TicketPassModal({
         animate={{ opacity: 1, transform: 'perspective(500px) rotateX(0deg) scale(1)' }}
         exit={{ opacity: 0, transition: motionTween.dismiss }}
         transition={motionSpring.dialog}
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-[rgba(28,25,23,0.14)] bg-[#FDFBF7] shadow-[0_20px_50px_rgba(28,25,23,0.18)]"
+        className="w-full max-w-md overflow-hidden rounded-2xl border border-[#DCE2EC] bg-white shadow-[0_24px_60px_rgba(2,16,36,0.28)]"
       >
-        <div className="flex items-center justify-between border-b border-[rgba(28,25,23,0.09)] px-6 py-4">
+        <div className="flex items-center justify-between bg-[#026CDF] px-6 py-4 text-white">
           <div>
-            <p className="font-mono-tabular text-xs text-[#C2410C]">
+            <p className="font-mono-tabular text-xs font-semibold text-blue-100">
               {booking.event?.eventCode ?? 'EVENT-PASS'}
             </p>
-            <h2 id="pass-modal-title" className="text-lg font-semibold text-[#1C1917]">
+            <h2 id="pass-modal-title" className="text-lg font-bold text-white">
               Digital Admission Pass
             </h2>
           </div>
@@ -83,38 +83,38 @@ export function TicketPassModal({
             type="button"
             onClick={onClose}
             aria-label="Close pass"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(28,25,23,0.12)] text-[#57534E] transition-colors hover:bg-[#EFE9DF] hover:text-[#1C1917]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 text-white transition-colors hover:bg-white/15"
           >
-            <X className="h-4 w-4" strokeWidth={1.75} />
+            <X className="h-4 w-4" strokeWidth={2} />
           </button>
         </div>
 
         <div className="space-y-4 px-6 py-5">
           <div>
-            <h3 className="text-xl font-semibold leading-snug text-[#1C1917]">
+            <h3 className="text-xl font-bold leading-snug text-[#12161F]">
               {booking.event?.name ?? 'Event Reservation'}
             </h3>
             {booking.event && (
-              <p className="mt-1 text-sm text-[#57534E]">
+              <p className="mt-1 text-sm text-[#475569]">
                 {booking.event.venue} — {formatEventDate(booking.event.dateTime)}
               </p>
             )}
           </div>
 
-          <div className="grid grid-cols-3 gap-3 rounded-xl border border-[rgba(28,25,23,0.09)] bg-[#F7F4EE]/70 p-3.5 text-sm">
+          <div className="grid grid-cols-3 gap-3 rounded-xl border border-[#DCE2EC] bg-[#F4F6F9] p-3.5 text-sm">
             <div>
-              <p className="text-xs text-[#78716C]">Attendee</p>
-              <p className="mt-0.5 truncate font-medium text-[#1C1917]">{attendeeName}</p>
+              <p className="text-xs text-[#64748B]">Attendee</p>
+              <p className="mt-0.5 truncate font-semibold text-[#12161F]">{attendeeName}</p>
             </div>
             <div>
-              <p className="text-xs text-[#78716C]">Admits</p>
-              <p className="font-mono-tabular mt-0.5 font-medium text-[#1C1917]">
+              <p className="text-xs text-[#64748B]">Admits</p>
+              <p className="font-mono-tabular mt-0.5 font-semibold text-[#12161F]">
                 {booking.tickets} {booking.tickets === 1 ? 'seat' : 'seats'}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-xs text-[#78716C]">Total paid</p>
-              <p className="font-mono-tabular mt-0.5 font-medium text-[#1C1917]">
+              <p className="text-xs text-[#64748B]">Total paid</p>
+              <p className="font-mono-tabular mt-0.5 font-semibold text-[#12161F]">
                 {formatCurrency(booking.totalPrice)}
               </p>
             </div>
@@ -122,9 +122,9 @@ export function TicketPassModal({
 
           <div className="ticket-perforation flex items-center justify-between gap-4 pt-5">
             <div className="space-y-1">
-              <p className="text-xs text-[#78716C]">Pass serial</p>
-              <p className="font-mono-tabular break-all text-xs text-[#1C1917]">{booking.id}</p>
-              <p className="text-xs text-[#15803D]">Confirmed for gate scan</p>
+              <p className="text-xs text-[#64748B]">Pass serial</p>
+              <p className="font-mono-tabular break-all text-xs text-[#12161F]">{booking.id}</p>
+              <p className="text-xs font-medium text-[#15803D]">Verified for gate scan</p>
             </div>
 
             <svg
@@ -133,7 +133,7 @@ export function TicketPassModal({
               width="88"
               height="88"
               viewBox="0 0 11 11"
-              className="shrink-0 rounded-lg border border-[rgba(28,25,23,0.12)] bg-white p-1.5"
+              className="shrink-0 rounded-lg border border-[#DCE2EC] bg-white p-1.5"
             >
               {matrix.map((row, r) =>
                 row.map((filled, c) =>
@@ -144,7 +144,7 @@ export function TicketPassModal({
                       y={r}
                       width="0.92"
                       height="0.92"
-                      fill="#1C1917"
+                      fill="#021024"
                     />
                   ) : null
                 )
@@ -153,13 +153,13 @@ export function TicketPassModal({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 border-t border-[rgba(28,25,23,0.09)] bg-[#EFE9DF]/45 px-6 py-4">
+        <div className="flex items-center gap-3 border-t border-[#DCE2EC] bg-[#F8FAFC] px-6 py-4">
           <motion.button
             type="button"
             onClick={() => void handleCopyId()}
             whileTap={{ transform: `scale(${motionScale.press})` }}
             transition={motionSpring.press}
-            className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-[rgba(28,25,23,0.14)] bg-[#FDFBF7] px-3 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF]"
+            className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-[#DCE2EC] bg-white px-3 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#F0F3F8]"
           >
             <AnimatePresence mode="popLayout" initial={false}>
               {copied ? (
@@ -171,7 +171,7 @@ export function TicketPassModal({
                   transition={motionTween.swap}
                   className="inline-flex items-center gap-1.5 text-[#15803D]"
                 >
-                  <Check className="h-4 w-4" strokeWidth={1.75} />
+                  <Check className="h-4 w-4" strokeWidth={2} />
                   Copied
                 </motion.span>
               ) : (
@@ -183,7 +183,7 @@ export function TicketPassModal({
                   transition={motionTween.swap}
                   className="inline-flex items-center gap-1.5"
                 >
-                  <Copy className="h-4 w-4 text-[#57534E]" strokeWidth={1.5} />
+                  <Copy className="h-4 w-4 text-[#475569]" strokeWidth={1.75} />
                   Copy booking ID
                 </motion.span>
               )}
@@ -195,9 +195,9 @@ export function TicketPassModal({
             onClick={() => downloadIcsFile(booking)}
             whileTap={{ transform: `scale(${motionScale.press})` }}
             transition={motionSpring.press}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#C2410C] px-3 text-sm font-medium text-white transition-colors hover:bg-[#9A3412]"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#026CDF] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#0255B3]"
           >
-            <CalendarPlus className="h-4 w-4" strokeWidth={1.75} />
+            <CalendarPlus className="h-4 w-4" strokeWidth={2} />
             Add to calendar
           </motion.button>
         </div>
