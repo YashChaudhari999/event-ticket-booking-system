@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { motionScale, motionSpring } from '../lib/motion';
+import { motionSpring } from '../lib/motion';
 
 interface NavLinkItem {
   to: string;
@@ -93,16 +93,14 @@ export function Navbar() {
             </div>
           )}
 
-          <motion.button
+          <button
             type="button"
             onClick={logout}
-            whileTap={{ transform: `scale(${motionScale.press})` }}
-            transition={motionSpring.press}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-sm font-medium text-white transition-[background-color,transform] duration-100 hover:bg-white/15 active:scale-[0.97] motion-reduce:active:scale-100"
           >
             <LogOut className="h-4 w-4 text-slate-300" strokeWidth={1.75} />
             Sign out
-          </motion.button>
+          </button>
         </div>
 
         <button

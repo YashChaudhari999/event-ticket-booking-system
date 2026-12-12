@@ -5,7 +5,7 @@ import { ApiError, apiClient } from '../api/client';
 import { ToastBanner, type ToastMessage } from '../components/ToastBanner';
 import { downloadEventsCsv } from '../lib/csvExport';
 import { formatCurrency, formatEventDate, toLocalDateTimeInputValue } from '../lib/format';
-import { motionScale, motionSpring, motionTween } from '../lib/motion';
+import { motionTween } from '../lib/motion';
 import type { EventFormPayload, EventItem } from '../types/api';
 
 interface AdminApi {
@@ -353,16 +353,14 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
               </div>
             </div>
 
-            <motion.button
+            <button
               type="submit"
               disabled={saving}
-              whileTap={saving ? undefined : { transform: `scale(${motionScale.press})` }}
-              transition={motionSpring.press}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#026CDF] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0255B3] disabled:opacity-60"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#026CDF] px-4 text-sm font-semibold text-white transition-[background-color,transform] duration-100 hover:bg-[#0255B3] active:scale-[0.97] disabled:opacity-60 disabled:active:scale-100 motion-reduce:active:scale-100"
             >
               <PlusCircle className="h-4 w-4" strokeWidth={2} />
               {saving ? 'Saving...' : editingId ? 'Save event changes' : 'Publish event'}
-            </motion.button>
+            </button>
           </form>
         </section>
 

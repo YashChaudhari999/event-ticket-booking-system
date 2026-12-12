@@ -7,7 +7,7 @@ import { TicketPassModal } from '../components/TicketPassModal';
 import { ToastBanner, type ToastMessage } from '../components/ToastBanner';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency, formatEventDate, getDateBadgeParts } from '../lib/format';
-import { motionScale, motionSpring, motionTween } from '../lib/motion';
+import { motionTween } from '../lib/motion';
 import type { BookingItem } from '../types/api';
 
 interface BookingsApi {
@@ -261,29 +261,25 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
 
                     <div className="flex flex-wrap items-center gap-2">
                       {booking.status === 'confirmed' && (
-                        <motion.button
+                        <button
                           type="button"
                           onClick={() => setActivePassBooking(booking)}
-                          whileTap={{ transform: `scale(${motionScale.press})` }}
-                          transition={motionSpring.press}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#026CDF] px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0255B3]"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#026CDF] px-3.5 py-2 text-sm font-semibold text-white transition-[background-color,transform] duration-100 hover:bg-[#0255B3] active:scale-[0.97] motion-reduce:active:scale-100"
                         >
                           <QrCode className="h-4 w-4" strokeWidth={1.75} />
                           View pass
-                        </motion.button>
+                        </button>
                       )}
 
                       {canCancel && !isConfirming && (
-                        <motion.button
+                        <button
                           type="button"
                           onClick={() => setConfirmingId(booking.id)}
-                          whileTap={{ transform: `scale(${motionScale.press})` }}
-                          transition={motionSpring.press}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#DC2626]/30 bg-white px-3.5 py-2 text-sm font-semibold text-[#DC2626] transition-colors hover:bg-[#DC2626]/8"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#DC2626]/30 bg-white px-3.5 py-2 text-sm font-semibold text-[#DC2626] transition-[background-color,transform] duration-100 hover:bg-[#DC2626]/8 active:scale-[0.97] motion-reduce:active:scale-100"
                         >
                           <XCircle className="h-4 w-4" strokeWidth={1.75} />
                           Cancel booking
-                        </motion.button>
+                        </button>
                       )}
                     </div>
 

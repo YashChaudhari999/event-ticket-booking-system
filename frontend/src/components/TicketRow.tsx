@@ -1,8 +1,6 @@
 import { MapPin, Minus, Plus, TicketCheck } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useState } from 'react';
 import { formatCurrency, getDateBadgeParts } from '../lib/format';
-import { motionScale, motionSpring } from '../lib/motion';
 import type { EventItem } from '../types/api';
 
 interface TicketRowProps {
@@ -125,17 +123,15 @@ export function TicketRow({ event, isBooking, onBook, onInspect }: TicketRowProp
             </button>
           </div>
 
-          <motion.button
+          <button
             type="button"
             disabled={isDisabled}
-            whileTap={isDisabled ? undefined : { transform: `scale(${motionScale.press})` }}
-            transition={motionSpring.press}
             onClick={() => void onBook(event.id, clampedCount)}
-            className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#026CDF] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0255B3] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+            className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#026CDF] px-4 text-sm font-semibold text-white transition-[background-color,transform] duration-100 hover:bg-[#0255B3] active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:active:scale-100 motion-reduce:active:scale-100"
           >
             <TicketCheck className="h-4 w-4" strokeWidth={2} />
             <span>{buttonLabel}</span>
-          </motion.button>
+          </button>
         </div>
       </div>
     </article>

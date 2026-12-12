@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import { errorShakeVariants, motionScale, motionSpring, motionTween } from '../lib/motion';
+import { errorShakeVariants, motionSpring, motionTween } from '../lib/motion';
 
 type AuthMode = 'login' | 'register';
 
@@ -251,12 +251,10 @@ export function AuthPage() {
               </div>
             )}
 
-            <motion.button
+            <button
               type="submit"
               disabled={submitting}
-              whileTap={submitting ? undefined : { transform: `scale(${motionScale.press})` }}
-              transition={motionSpring.press}
-              className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#026CDF] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0255B3] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#026CDF] px-4 text-sm font-semibold text-white transition-[background-color,transform] duration-100 hover:bg-[#0255B3] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 motion-reduce:active:scale-100"
             >
               <span>
                 {submitting
@@ -268,7 +266,7 @@ export function AuthPage() {
                     : 'Create account'}
               </span>
               <ArrowRight className="h-4 w-4" strokeWidth={2} />
-            </motion.button>
+            </button>
           </motion.form>
         </motion.section>
       </div>

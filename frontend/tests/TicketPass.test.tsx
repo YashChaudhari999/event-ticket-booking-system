@@ -1,8 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { TicketPassModal } from '../src/components/TicketPassModal';
+import { AuthContext, type AuthContextValue } from '../src/context/AuthContext';
 import { buildIcsCalendarEvent, generatePassMatrix } from '../src/lib/passExport';
+import { MyBookingsPage } from '../src/pages/MyBookingsPage';
 import type { BookingItem } from '../src/types/api';
 
 const confirmedBooking: BookingItem = {
@@ -73,5 +76,49 @@ describe('Digital Pass & Calendar Export (RED -> GREEN)', () => {
 
     await user.click(screen.getByRole('button', { name: /close pass/i }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps View pass button visible and interactive after opening and closing the pass modal', async () => {
+    const user = userEvent.setup();
+    const authValue: AuthContextValue = {
+      user: {
+        id: 'u1',
+        name: 'Riya Sharma',
+        email: 'riya@example.com',
+        role: 'user',
+        createdAt: '',
+        updatedAt: '',
+      },
+      token: 'jwt',
+      isLoading: false,
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+    };
+
+    render(
+      <AuthContext.Provider value={authValue}>
+        <MemoryRouter>
+          <MyBookingsPage
+            apiOverride={{
+              listMyBookings: vi.fn().mockResolvedValue([confirmedBooking]),
+              cancelBooking: vi.fn(),
+            }}
+          />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    );
+
+    const viewPassBtn = await screen.findByRole('button', { name: /view pass/i });
+    await user.click(viewPassBtn);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /close pass/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    const viewPassAfterClose = screen.getByRole('button', { name: /view pass/i });
+    expect(viewPassAfterClose).toBeVisible();
+    await user.click(viewPassAfterClose);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 });

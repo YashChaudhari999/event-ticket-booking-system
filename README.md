@@ -123,7 +123,7 @@ docker compose up --build
   npm run typecheck
   ```
 
-See [docs/test-report.md](docs/test-report.md) for the complete module-by-module coverage breakdown (34 active backend tests + 1 CI PostgreSQL contract test, 15 frontend component/workflow tests).
+See [docs/test-report.md](docs/test-report.md) for the complete module-by-module coverage breakdown (34 active backend tests + 1 CI PostgreSQL contract test, 16 frontend component/workflow tests).
 
 ---
 
