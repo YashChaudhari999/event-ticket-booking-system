@@ -2,6 +2,7 @@ import { Calendar, ChevronRight, MapPin, Minus, Plus, TicketCheck } from 'lucide
 import { useState } from 'react';
 import { formatCurrency, formatEventDate, getDateBadgeParts } from '../lib/format';
 import type { EventItem } from '../types/api';
+import { AnimatedNumber } from './AnimatedNumber';
 
 interface TicketCardProps {
   event: EventItem;
@@ -28,6 +29,14 @@ export function TicketCard({ event, isBooking, onBook, onInspect }: TicketCardPr
   const maxSelectable = Math.max(1, event.seatsAvailable);
   const clampedCount = Math.min(ticketCount, maxSelectable);
   const dateParts = getDateBadgeParts(event.dateTime);
+  const availabilityPercent = isSoldOut
+    ? 0
+    : Math.min(100, Math.max(6, Math.round((event.seatsAvailable / 100) * 100)));
+  const availabilityBarTone = isSoldOut
+    ? 'bg-[#DC2626]'
+    : isLowSeats
+      ? 'bg-[#D97706]'
+      : 'bg-[#026CDF]';
 
   const barClass =
     categoryAccentBar[event.category.toLowerCase()] ?? 'bg-[#091936]';
@@ -38,7 +47,7 @@ export function TicketCard({ event, isBooking, onBook, onInspect }: TicketCardPr
   else if (isSoldOut) buttonLabel = 'Sold out';
 
   return (
-    <article className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#DCE2EC] bg-white shadow-[0_1px_3px_rgba(2,16,36,0.05)] transition-shadow hover:shadow-[0_10px_28px_rgba(2,16,36,0.09)]">
+    <article className="flex flex-col justify-between overflow-clip rounded-xl border border-[#DCE2EC] bg-white shadow-[0_1px_3px_rgba(2,16,36,0.05)] transition-shadow duration-200 hover:shadow-[0_10px_28px_rgba(2,16,36,0.09)]">
       <div>
         <div className={`h-1.5 w-full ${barClass}`} aria-hidden="true" />
         <div className="p-5">
@@ -128,6 +137,18 @@ export function TicketCard({ event, isBooking, onBook, onInspect }: TicketCardPr
           </div>
         </div>
 
+        <div
+          data-testid="availability-track"
+          aria-hidden="true"
+          className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE2EC]/70"
+        >
+          <div
+            data-testid="availability-fill"
+            className={`h-full w-full rounded-full transition-transform duration-300 ease-[cubic-bezier(0.215,0.61,0.355,1)] motion-reduce:transition-none ${availabilityBarTone}`}
+            style={{ transform: `translateX(-${100 - availabilityPercent}%)` }}
+          />
+        </div>
+
         <div className="mt-3.5 flex items-center gap-2.5">
           <div
             className="inline-flex h-10 items-center rounded-lg border border-[#DCE2EC] bg-white"
@@ -173,7 +194,12 @@ export function TicketCard({ event, isBooking, onBook, onInspect }: TicketCardPr
 
         {!isDisabled && (
           <p className="font-mono-tabular mt-2 text-right text-xs text-[#64748B]">
-            Total: {formatCurrency(event.ticketPrice * clampedCount)}
+            Total:{' '}
+            <AnimatedNumber
+              value={event.ticketPrice * clampedCount}
+              format={formatCurrency}
+              className="font-semibold text-[#12161F]"
+            />
           </p>
         )}
       </div>

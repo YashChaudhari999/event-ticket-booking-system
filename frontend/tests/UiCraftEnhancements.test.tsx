@@ -142,8 +142,14 @@ describe('UI Craft & Motion Enhancements (RED -> GREEN)', () => {
     );
     unmount();
 
-    render(<TicketPassModal booking={sampleBooking} onClose={vi.fn()} />);
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: /close ticket pass/i }));
+    render(
+      <TicketPassModal
+        booking={sampleBooking}
+        attendeeName="Craft Reviewer"
+        onClose={vi.fn()}
+      />
+    );
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /close pass/i }));
     expect(screen.getByTestId('pass-security-strip')).toBeInTheDocument();
   });
 
@@ -229,13 +235,13 @@ describe('UI Craft & Motion Enhancements (RED -> GREEN)', () => {
 
     await screen.findByText('Symphony of Motion Live');
 
-    const allTab = screen.getByRole('button', { name: /^all\s*\(/i });
-    expect(allTab).toHaveAttribute('aria-pressed', 'true');
+    const allTab = screen.getByRole('tab', { name: /^all$/i });
+    expect(allTab).toHaveAttribute('aria-selected', 'true');
     expect(within(allTab).getByTestId('bookings-status-pill')).toBeInTheDocument();
 
-    const confirmedTab = screen.getByRole('button', { name: /^confirmed\s*\(/i });
+    const confirmedTab = screen.getByRole('tab', { name: /^confirmed$/i });
     await user.click(confirmedTab);
-    expect(confirmedTab).toHaveAttribute('aria-pressed', 'true');
+    expect(confirmedTab).toHaveAttribute('aria-selected', 'true');
     expect(within(confirmedTab).getByTestId('bookings-status-pill')).toBeInTheDocument();
   });
 });

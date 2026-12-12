@@ -30,7 +30,7 @@ export function TicketRow({ event, isBooking, onBook, onInspect }: TicketRowProp
   return (
     <article
       data-testid={`event-row-${event.id}`}
-      className="flex flex-col justify-between gap-4 rounded-xl border border-[#DCE2EC] bg-white p-4 shadow-[0_1px_2px_rgba(2,16,36,0.04)] transition-shadow hover:shadow-[0_6px_18px_rgba(2,16,36,0.08)] sm:flex-row sm:items-center sm:px-5"
+      className="flex flex-col justify-between gap-4 overflow-clip rounded-xl border border-[#DCE2EC] bg-white p-4 shadow-[0_1px_2px_rgba(2,16,36,0.04)] transition-shadow duration-200 hover:shadow-[0_6px_18px_rgba(2,16,36,0.08)] sm:flex-row sm:items-center sm:px-5"
     >
       <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
         <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg border border-[#DCE2EC] bg-[#F0F3F8] text-center">

@@ -1,13 +1,14 @@
 import { Calendar, MapPin, QrCode, Ticket, XCircle } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError, apiClient } from '../api/client';
+import { AnimatedNumber } from '../components/AnimatedNumber';
 import { TicketPassModal } from '../components/TicketPassModal';
 import { ToastBanner, type ToastMessage } from '../components/ToastBanner';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency, formatEventDate, getDateBadgeParts } from '../lib/format';
-import { motionTween } from '../lib/motion';
+import { motionSpring, motionTween } from '../lib/motion';
 import type { BookingItem } from '../types/api';
 
 interface BookingsApi {
@@ -18,6 +19,7 @@ interface BookingsApi {
 export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
   const api = apiOverride ?? apiClient;
   const { user } = useAuth();
+  const shouldReduceMotion = useReducedMotion();
 
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -158,13 +160,20 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setStatusFilter(tab)}
-                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors ${
-                      active
-                        ? 'bg-white text-[#12161F] shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
-                        : 'text-[#475569] hover:text-[#12161F]'
+                    className={`relative isolate overflow-clip rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors ${
+                      active ? 'text-[#12161F]' : 'text-[#475569] hover:text-[#12161F]'
                     }`}
                   >
-                    {tab}
+                    {active && (
+                      <motion.span
+                        layoutId="bookings-status-pill"
+                        data-testid="bookings-status-pill"
+                        aria-hidden="true"
+                        transition={shouldReduceMotion ? { duration: 0 } : motionSpring.highlight}
+                        className="absolute inset-0 -z-10 rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                      />
+                    )}
+                    <span className="relative z-10">{tab}</span>
                   </button>
                 );
               })}
@@ -173,7 +182,7 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
             <p className="font-mono-tabular text-xs text-[#475569]">
               Confirmed spend:{' '}
               <span className="font-bold text-[#12161F]">
-                {formatCurrency(confirmedTotal)}
+                <AnimatedNumber value={confirmedTotal} format={formatCurrency} />
               </span>
             </p>
           </div>
@@ -271,38 +280,68 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
                         </button>
                       )}
 
-                      {canCancel && !isConfirming && (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmingId(booking.id)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#DC2626]/30 bg-white px-3.5 py-2 text-sm font-semibold text-[#DC2626] transition-[background-color,transform] duration-100 hover:bg-[#DC2626]/8 active:scale-[0.97] motion-reduce:active:scale-100"
-                        >
-                          <XCircle className="h-4 w-4" strokeWidth={1.75} />
-                          Cancel booking
-                        </button>
+                      {canCancel && (
+                        <AnimatePresence mode="popLayout" initial={false}>
+                          {isConfirming ? (
+                            <motion.div
+                              key="confirm-cancel-pair"
+                              initial={
+                                shouldReduceMotion
+                                  ? false
+                                  : { opacity: 0, filter: 'blur(2px)' }
+                              }
+                              animate={{ opacity: 1, filter: 'blur(0px)' }}
+                              exit={
+                                shouldReduceMotion
+                                  ? undefined
+                                  : { opacity: 0, filter: 'blur(2px)' }
+                              }
+                              transition={shouldReduceMotion ? { duration: 0 } : motionTween.swap}
+                              className="flex items-center gap-2"
+                            >
+                              <button
+                                type="button"
+                                disabled={isCancelling}
+                                onClick={() => setConfirmingId(null)}
+                                className="rounded-lg border border-[#DCE2EC] bg-[#F0F3F8] px-3 py-1.5 text-xs font-semibold text-[#12161F]"
+                              >
+                                Keep booking
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isCancelling}
+                                onClick={() => void handleConfirmCancel(booking.id)}
+                                className="rounded-lg bg-[#DC2626] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#B91C1C] disabled:opacity-60"
+                              >
+                                {isCancelling ? 'Cancelling...' : 'Confirm cancellation'}
+                              </button>
+                            </motion.div>
+                          ) : (
+                            <motion.button
+                              key="trigger-cancel"
+                              type="button"
+                              initial={
+                                shouldReduceMotion
+                                  ? false
+                                  : { opacity: 0, filter: 'blur(2px)' }
+                              }
+                              animate={{ opacity: 1, filter: 'blur(0px)' }}
+                              exit={
+                                shouldReduceMotion
+                                  ? undefined
+                                  : { opacity: 0, filter: 'blur(2px)' }
+                              }
+                              transition={shouldReduceMotion ? { duration: 0 } : motionTween.swap}
+                              onClick={() => setConfirmingId(booking.id)}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DC2626]/30 bg-white px-3.5 py-2 text-sm font-semibold text-[#DC2626] transition-[background-color,transform] duration-100 hover:bg-[#DC2626]/8 active:scale-[0.97] motion-reduce:active:scale-100"
+                            >
+                              <XCircle className="h-4 w-4" strokeWidth={1.75} />
+                              Cancel booking
+                            </motion.button>
+                          )}
+                        </AnimatePresence>
                       )}
                     </div>
-
-                    {canCancel && isConfirming && (
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={isCancelling}
-                          onClick={() => setConfirmingId(null)}
-                          className="rounded-lg border border-[#DCE2EC] bg-[#F0F3F8] px-3 py-1.5 text-xs font-semibold text-[#12161F]"
-                        >
-                          Keep booking
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isCancelling}
-                          onClick={() => void handleConfirmCancel(booking.id)}
-                          className="rounded-lg bg-[#DC2626] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#B91C1C] disabled:opacity-60"
-                        >
-                          {isCancelling ? 'Cancelling...' : 'Confirm cancellation'}
-                        </button>
-                      </div>
-                    )}
                   </div>
                 </div>
               </article>
@@ -311,13 +350,16 @@ export function MyBookingsPage({ apiOverride }: { apiOverride?: BookingsApi }) {
         </div>
       )}
 
-      {activePassBooking && (
-        <TicketPassModal
-          booking={activePassBooking}
-          attendeeName={user?.name ?? 'Attendee'}
-          onClose={() => setActivePassBooking(null)}
-        />
-      )}
+      <AnimatePresence>
+        {activePassBooking && (
+          <TicketPassModal
+            key={activePassBooking.id}
+            booking={activePassBooking}
+            attendeeName={user?.name ?? 'Attendee'}
+            onClose={() => setActivePassBooking(null)}
+          />
+        )}
+      </AnimatePresence>
 
       <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
     </main>

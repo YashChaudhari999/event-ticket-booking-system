@@ -1,6 +1,6 @@
 import { CalendarPlus, Check, Copy, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatCurrency, formatEventDate } from '../lib/format';
 import { motionScale, motionSpring, motionTween } from '../lib/motion';
 import { downloadIcsFile, generatePassMatrix } from '../lib/passExport';
@@ -18,7 +18,12 @@ export function TicketPassModal({
   onClose,
 }: TicketPassModalProps) {
   const [copied, setCopied] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    closeButtonRef.current?.focus();
+  }, [booking.id]);
 
   const matrix = useMemo(
     () =>
@@ -47,7 +52,15 @@ export function TicketPassModal({
   };
 
   return (
-    <div
+    <motion.div
+      initial={shouldReduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={
+        shouldReduceMotion
+          ? undefined
+          : { opacity: 0, pointerEvents: 'none', transition: motionTween.dismiss }
+      }
+      transition={shouldReduceMotion ? { duration: 0 } : motionTween.entrance}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#021024]/60 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
@@ -58,16 +71,18 @@ export function TicketPassModal({
         onClick={(e) => e.stopPropagation()}
         initial={
           shouldReduceMotion
-            ? { opacity: 0 }
+            ? false
             : {
                 opacity: 0,
                 transform: `perspective(500px) rotateX(-10deg) scale(${motionScale.dialog})`,
               }
         }
         animate={{ opacity: 1, transform: 'perspective(500px) rotateX(0deg) scale(1)' }}
-        exit={{ opacity: 0, transition: motionTween.dismiss }}
-        transition={motionSpring.dialog}
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-[#DCE2EC] bg-white shadow-[0_24px_60px_rgba(2,16,36,0.28)]"
+        exit={
+          shouldReduceMotion ? undefined : { opacity: 0, transition: motionTween.dismiss }
+        }
+        transition={shouldReduceMotion ? { duration: 0 } : motionSpring.dialog}
+        className="w-full max-w-md overflow-clip rounded-2xl border border-[#DCE2EC] bg-white shadow-[0_24px_60px_rgba(2,16,36,0.28)]"
       >
         <div className="flex items-center justify-between bg-[#026CDF] px-6 py-4 text-white">
           <div>
@@ -80,6 +95,7 @@ export function TicketPassModal({
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close pass"
@@ -88,6 +104,12 @@ export function TicketPassModal({
             <X className="h-4 w-4" strokeWidth={2} />
           </button>
         </div>
+
+        <div
+          data-testid="pass-security-strip"
+          aria-hidden="true"
+          className="ticket-security-strip h-1.5 w-full motion-reduce:animate-none"
+        />
 
         <div className="space-y-4 px-6 py-5">
           <div>
@@ -198,6 +220,6 @@ export function TicketPassModal({
           </button>
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }

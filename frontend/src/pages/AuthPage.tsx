@@ -1,5 +1,5 @@
 import { ArrowRight, Lock, Mail, ShieldCheck, User as UserIcon } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -9,6 +9,7 @@ type AuthMode = 'login' | 'register';
 
 export function AuthPage() {
   const { login, register } = useAuth();
+  const shouldReduceMotion = useReducedMotion();
   const [mode, setMode] = useState<AuthMode>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -124,8 +125,8 @@ export function AuthPage() {
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={motionTween.entrance}
-          className="rounded-2xl border border-[#DCE2EC] bg-white p-6 text-[#12161F] shadow-[0_24px_60px_rgba(0,0,0,0.35)] sm:p-8"
+          transition={shouldReduceMotion ? { duration: 0 } : motionTween.entrance}
+          className="overflow-clip rounded-2xl border border-[#DCE2EC] bg-white p-6 text-[#12161F] shadow-[0_24px_60px_rgba(0,0,0,0.35)] sm:p-8"
         >
           <div
             role="tablist"
@@ -145,14 +146,14 @@ export function AuthPage() {
                     active ? 'text-[#12161F]' : 'text-[#475569] hover:text-[#12161F]'
                   }`}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="auth-mode-pill"
-                      transition={motionSpring.highlight}
-                      className="absolute inset-0 rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
-                      aria-hidden="true"
-                    />
-                  )}
+                    {active && (
+                      <motion.span
+                        layoutId="auth-mode-pill"
+                        transition={shouldReduceMotion ? { duration: 0 } : motionSpring.highlight}
+                        className="absolute inset-0 rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                        aria-hidden="true"
+                      />
+                    )}
                   <span className="relative z-10">
                     {tab === 'login' ? 'Sign in' : 'Create account'}
                   </span>
@@ -170,30 +171,47 @@ export function AuthPage() {
             className="mt-6 space-y-4"
             noValidate
           >
-            {mode === 'register' && (
-              <div>
-                <label htmlFor="auth-name" className="block text-sm font-semibold text-[#12161F]">
-                  Full name
-                </label>
-                <div className="relative mt-1.5">
-                  <UserIcon
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
-                    strokeWidth={1.75}
-                  />
-                  <input
-                    id="auth-name"
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Riya Sharma"
-                    className="h-10 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] pl-9 pr-3 text-sm text-[#12161F] placeholder:text-[#64748B]/70"
-                  />
-                </div>
-              </div>
-            )}
+            <AnimatePresence initial={false}>
+              {mode === 'register' && (
+                <motion.div
+                  key="auth-name-field"
+                  initial={
+                    shouldReduceMotion
+                      ? false
+                      : { opacity: 0, height: 0, filter: 'blur(3px)' }
+                  }
+                  animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
+                  exit={
+                    shouldReduceMotion
+                      ? undefined
+                      : { opacity: 0, height: 0, filter: 'blur(3px)' }
+                  }
+                  transition={shouldReduceMotion ? { duration: 0 } : motionTween.disclosure}
+                  className="overflow-clip"
+                >
+                  <label htmlFor="auth-name" className="block text-sm font-semibold text-[#12161F]">
+                    Full name
+                  </label>
+                  <div className="relative mt-1.5">
+                    <UserIcon
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                      strokeWidth={1.75}
+                    />
+                    <input
+                      id="auth-name"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Riya Sharma"
+                      className="h-10 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] pl-9 pr-3 text-sm text-[#12161F] placeholder:text-[#64748B]/70"
+                    />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div>
               <label htmlFor="auth-email" className="block text-sm font-semibold text-[#12161F]">

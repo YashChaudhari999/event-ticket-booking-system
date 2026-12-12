@@ -3,6 +3,7 @@ import type { Transition, Variants } from 'motion/react';
 export const motionEase = {
   out: [0.23, 1, 0.32, 1] as const,
   soft: [0.215, 0.61, 0.355, 1] as const,
+  away: [0.33, 0.17, 0.67, 0.5] as const,
   inOut: [0.77, 0, 0.175, 1] as const,
 };
 
@@ -15,9 +16,11 @@ export const motionSpring = {
 
 export const motionTween = {
   entrance: { duration: 0.28, ease: motionEase.out } satisfies Transition,
+  disclosure: { duration: 0.35, ease: motionEase.soft } satisfies Transition,
+  reflow: { duration: 0.25, ease: motionEase.soft } satisfies Transition,
   menu: { duration: 0.22, ease: motionEase.soft } satisfies Transition,
   swap: { duration: 0.15, ease: motionEase.out } satisfies Transition,
-  dismiss: { duration: 0.2, ease: motionEase.out } satisfies Transition,
+  dismiss: { duration: 0.2, ease: motionEase.away } satisfies Transition,
 };
 
 export const motionScale = {

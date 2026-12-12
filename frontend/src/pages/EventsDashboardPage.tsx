@@ -1,12 +1,13 @@
 import { LayoutGrid, List, MapPin, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ApiError, apiClient } from '../api/client';
+import { AnimatedNumber } from '../components/AnimatedNumber';
 import { EventDetailModal } from '../components/EventDetailModal';
 import { TicketCard } from '../components/TicketCard';
 import { TicketRow } from '../components/TicketRow';
 import { ToastBanner, type ToastMessage } from '../components/ToastBanner';
-import { motionTween } from '../lib/motion';
+import { motionSpring, motionTween } from '../lib/motion';
 import type { EventItem, EventSearchParams } from '../types/api';
 
 interface DashboardApi {
@@ -19,6 +20,7 @@ const CATEGORIES = ['all', 'concert', 'conference', 'sports', 'theatre'] as cons
 
 export function EventsDashboardPage({ apiOverride }: { apiOverride?: DashboardApi }) {
   const api = apiOverride ?? apiClient;
+  const shouldReduceMotion = useReducedMotion();
 
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -255,6 +257,8 @@ export function EventsDashboardPage({ apiOverride }: { apiOverride?: DashboardAp
 
                 <button
                   type="button"
+                  aria-expanded={showAdvancedFilters}
+                  aria-controls="advanced-filters-panel"
                   onClick={() => setShowAdvancedFilters((s) => !s)}
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#DCE2EC] bg-white px-3.5 text-sm font-medium text-[#12161F] transition-colors hover:bg-[#F0F3F8]"
                 >
@@ -278,14 +282,24 @@ export function EventsDashboardPage({ apiOverride }: { apiOverride?: DashboardAp
                       <button
                         key={cat}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => void handleCategoryClick(cat)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
+                        className={`relative isolate overflow-clip rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
                           active
-                            ? 'bg-[#026CDF] text-white'
+                            ? 'text-white'
                             : 'border border-[#DCE2EC] bg-[#F8FAFC] text-[#475569] hover:bg-[#F0F3F8] hover:text-[#12161F]'
                         }`}
                       >
-                        {cat}
+                        {active && (
+                          <motion.span
+                            layoutId="category-active-pill"
+                            data-testid="category-active-pill"
+                            aria-hidden="true"
+                            transition={shouldReduceMotion ? { duration: 0 } : motionSpring.highlight}
+                            className="absolute inset-0 -z-10 rounded-lg bg-[#026CDF]"
+                          />
+                        )}
+                        <span className="relative z-10">{cat}</span>
                       </button>
                     );
                   })}
@@ -301,64 +315,84 @@ export function EventsDashboardPage({ apiOverride }: { apiOverride?: DashboardAp
                 </button>
               </div>
 
-              {showAdvancedFilters && (
-                <div className="grid gap-3 border-t border-[#DCE2EC] pt-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div>
-                    <label htmlFor="filter-start-date" className="block text-xs font-medium text-[#475569]">
-                      From date
-                    </label>
-                    <input
-                      id="filter-start-date"
-                      type="date"
-                      value={startDate}
-                      onChange={(e) => setStartDate(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-2.5 text-sm text-[#12161F]"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="filter-end-date" className="block text-xs font-medium text-[#475569]">
-                      To date
-                    </label>
-                    <input
-                      id="filter-end-date"
-                      type="date"
-                      value={endDate}
-                      onChange={(e) => setEndDate(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-2.5 text-sm text-[#12161F]"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="filter-min-price" className="block text-xs font-medium text-[#475569]">
-                      Min price ($)
-                    </label>
-                    <input
-                      id="filter-min-price"
-                      type="number"
-                      min={0}
-                      step="0.01"
-                      value={minPrice}
-                      onChange={(e) => setMinPrice(e.target.value)}
-                      placeholder="0"
-                      className="font-mono-tabular mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-2.5 text-sm text-[#12161F]"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="filter-max-price" className="block text-xs font-medium text-[#475569]">
-                      Max price ($)
-                    </label>
-                    <input
-                      id="filter-max-price"
-                      type="number"
-                      min={0}
-                      step="0.01"
-                      value={maxPrice}
-                      onChange={(e) => setMaxPrice(e.target.value)}
-                      placeholder="500"
-                      className="font-mono-tabular mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-2.5 text-sm text-[#12161F]"
-                    />
-                  </div>
-                </div>
-              )}
+              <AnimatePresence initial={false}>
+                {showAdvancedFilters && (
+                  <motion.div
+                    id="advanced-filters-panel"
+                    key="advanced-filters"
+                    initial={
+                      shouldReduceMotion
+                        ? false
+                        : { opacity: 0, height: 0, filter: 'blur(4px)' }
+                    }
+                    animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
+                    exit={
+                      shouldReduceMotion
+                        ? undefined
+                        : { opacity: 0, height: 0, filter: 'blur(4px)' }
+                    }
+                    transition={shouldReduceMotion ? { duration: 0 } : motionTween.disclosure}
+                    className="overflow-clip"
+                  >
+                    <div className="grid gap-3 border-t border-[#DCE2EC] pt-3 sm:grid-cols-2 lg:grid-cols-4">
+                      <div>
+                        <label htmlFor="filter-start-date" className="block text-xs font-medium text-[#475569]">
+                          From date
+                        </label>
+                        <input
+                          id="filter-start-date"
+                          type="date"
+                          value={startDate}
+                          onChange={(e) => setStartDate(e.target.value)}
+                          className="mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-2.5 text-sm text-[#12161F]"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="filter-end-date" className="block text-xs font-medium text-[#475569]">
+                          To date
+                        </label>
+                        <input
+                          id="filter-end-date"
+                          type="date"
+                          value={endDate}
+                          onChange={(e) => setEndDate(e.target.value)}
+                          className="mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-2.5 text-sm text-[#12161F]"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="filter-min-price" className="block text-xs font-medium text-[#475569]">
+                          Min price ($)
+                        </label>
+                        <input
+                          id="filter-min-price"
+                          type="number"
+                          min={0}
+                          step="0.01"
+                          value={minPrice}
+                          onChange={(e) => setMinPrice(e.target.value)}
+                          placeholder="0"
+                          className="font-mono-tabular mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-2.5 text-sm text-[#12161F]"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="filter-max-price" className="block text-xs font-medium text-[#475569]">
+                          Max price ($)
+                        </label>
+                        <input
+                          id="filter-max-price"
+                          type="number"
+                          min={0}
+                          step="0.01"
+                          value={maxPrice}
+                          onChange={(e) => setMaxPrice(e.target.value)}
+                          placeholder="500"
+                          className="font-mono-tabular mt-1 h-9 w-full rounded-lg border border-[#DCE2EC] bg-[#F8FAFC] px-2.5 text-sm text-[#12161F]"
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </form>
           </section>
         </div>
@@ -367,7 +401,9 @@ export function EventsDashboardPage({ apiOverride }: { apiOverride?: DashboardAp
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="mb-6 flex items-center justify-between gap-4">
           <p className="text-sm font-medium text-[#475569]">
-            <span className="font-mono-tabular font-bold text-[#12161F]">{events.length}</span>{' '}
+            <span className="font-mono-tabular font-bold text-[#12161F]">
+              <AnimatedNumber value={events.length} />
+            </span>{' '}
             {events.length === 1 ? 'event' : 'events'} available
           </p>
 
@@ -381,28 +417,46 @@ export function EventsDashboardPage({ apiOverride }: { apiOverride?: DashboardAp
               aria-label="Grid view"
               aria-pressed={viewMode === 'grid'}
               onClick={() => setViewMode('grid')}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors ${
+              className={`relative isolate inline-flex h-8 items-center gap-1.5 overflow-clip rounded-md px-2.5 text-xs font-semibold transition-colors ${
                 viewMode === 'grid'
-                  ? 'bg-[#026CDF] text-white'
+                  ? 'text-white'
                   : 'text-[#475569] hover:text-[#12161F]'
               }`}
             >
-              <LayoutGrid className="h-3.5 w-3.5" strokeWidth={2} />
-              Grid
+              {viewMode === 'grid' && (
+                <motion.span
+                  layoutId="view-mode-active-pill"
+                  data-testid="view-mode-active-pill"
+                  aria-hidden="true"
+                  transition={shouldReduceMotion ? { duration: 0 } : motionSpring.highlight}
+                  className="absolute inset-0 -z-10 rounded-md bg-[#026CDF]"
+                />
+              )}
+              <LayoutGrid className="relative z-10 h-3.5 w-3.5" strokeWidth={2} />
+              <span className="relative z-10">Grid</span>
             </button>
             <button
               type="button"
               aria-label="List view"
               aria-pressed={viewMode === 'list'}
               onClick={() => setViewMode('list')}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors ${
+              className={`relative isolate inline-flex h-8 items-center gap-1.5 overflow-clip rounded-md px-2.5 text-xs font-semibold transition-colors ${
                 viewMode === 'list'
-                  ? 'bg-[#026CDF] text-white'
+                  ? 'text-white'
                   : 'text-[#475569] hover:text-[#12161F]'
               }`}
             >
-              <List className="h-3.5 w-3.5" strokeWidth={2} />
-              List
+              {viewMode === 'list' && (
+                <motion.span
+                  layoutId="view-mode-active-pill"
+                  data-testid="view-mode-active-pill"
+                  aria-hidden="true"
+                  transition={shouldReduceMotion ? { duration: 0 } : motionSpring.highlight}
+                  className="absolute inset-0 -z-10 rounded-md bg-[#026CDF]"
+                />
+              )}
+              <List className="relative z-10 h-3.5 w-3.5" strokeWidth={2} />
+              <span className="relative z-10">List</span>
             </button>
           </div>
         </div>
@@ -465,14 +519,17 @@ export function EventsDashboardPage({ apiOverride }: { apiOverride?: DashboardAp
           </div>
         )}
 
-        {selectedEvent && (
-          <EventDetailModal
-            event={selectedEvent}
-            isBooking={bookingEventId === selectedEvent.id}
-            onBook={handleBook}
-            onClose={() => setSelectedEvent(null)}
-          />
-        )}
+        <AnimatePresence>
+          {selectedEvent && (
+            <EventDetailModal
+              key={selectedEvent.id}
+              event={selectedEvent}
+              isBooking={bookingEventId === selectedEvent.id}
+              onBook={handleBook}
+              onClose={() => setSelectedEvent(null)}
+            />
+          )}
+        </AnimatePresence>
 
         <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
       </main>

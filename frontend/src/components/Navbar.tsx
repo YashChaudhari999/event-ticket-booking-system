@@ -1,5 +1,5 @@
 import { CalendarDays, LogOut, Menu, ShieldCheck, Ticket, X } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -15,6 +15,7 @@ export function Navbar() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   const navItems: NavLinkItem[] = [
     { to: '/', label: 'Upcoming events', icon: CalendarDays },
@@ -68,7 +69,7 @@ export function Navbar() {
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-pill"
-                      transition={motionSpring.highlight}
+                      transition={shouldReduceMotion ? { duration: 0 } : motionSpring.highlight}
                       className="absolute inset-0 rounded-lg bg-[#026CDF]"
                       aria-hidden="true"
                     />

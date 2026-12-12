@@ -1,9 +1,10 @@
 import { Calendar, Clock, MapPin, Minus, Plus, ShieldCheck, TicketCheck, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatCountdown, formatCurrency, formatEventDate } from '../lib/format';
 import { motionScale, motionSpring, motionTween } from '../lib/motion';
 import type { EventItem } from '../types/api';
+import { AnimatedNumber } from './AnimatedNumber';
 
 interface EventDetailModalProps {
   event: EventItem;
@@ -22,6 +23,7 @@ export function EventDetailModal({
 }: EventDetailModalProps) {
   const [tickets, setTickets] = useState(1);
   const [holdSeconds, setHoldSeconds] = useState(HOLD_WINDOW_SECONDS);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
   const hasStarted = new Date(event.dateTime).getTime() <= Date.now();
@@ -29,6 +31,10 @@ export function EventDetailModal({
   const isDisabled = isSoldOut || hasStarted || isBooking;
   const maxSelectable = Math.max(1, event.seatsAvailable);
   const clamped = Math.min(tickets, maxSelectable);
+
+  useEffect(() => {
+    closeButtonRef.current?.focus();
+  }, [event.id]);
 
   useEffect(() => {
     setHoldSeconds(HOLD_WINDOW_SECONDS);
@@ -47,7 +53,15 @@ export function EventDetailModal({
   }, [onClose]);
 
   return (
-    <div
+    <motion.div
+      initial={shouldReduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={
+        shouldReduceMotion
+          ? undefined
+          : { opacity: 0, pointerEvents: 'none', transition: motionTween.dismiss }
+      }
+      transition={shouldReduceMotion ? { duration: 0 } : motionTween.entrance}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#021024]/60 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
@@ -58,13 +72,15 @@ export function EventDetailModal({
         onClick={(e) => e.stopPropagation()}
         initial={
           shouldReduceMotion
-            ? { opacity: 0 }
+            ? false
             : { opacity: 0, transform: `scale(${motionScale.dialog})` }
         }
         animate={{ opacity: 1, transform: 'scale(1)' }}
-        exit={{ opacity: 0, transition: motionTween.dismiss }}
-        transition={motionSpring.dialog}
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#DCE2EC] bg-white shadow-[0_24px_60px_rgba(2,16,36,0.28)]"
+        exit={
+          shouldReduceMotion ? undefined : { opacity: 0, transition: motionTween.dismiss }
+        }
+        transition={shouldReduceMotion ? { duration: 0 } : motionSpring.dialog}
+        className="w-full max-w-lg overflow-clip rounded-2xl border border-[#DCE2EC] bg-white shadow-[0_24px_60px_rgba(2,16,36,0.28)]"
       >
         <div className="bg-[#091936] px-6 py-5 text-white">
           <div className="flex items-start justify-between gap-4">
@@ -84,6 +100,7 @@ export function EventDetailModal({
             </div>
 
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={onClose}
               aria-label="Close event details"
@@ -143,7 +160,7 @@ export function EventDetailModal({
                 </p>
               </div>
               <p className="font-mono-tabular text-xl font-bold text-[#12161F]">
-                {formatCurrency(event.ticketPrice * clamped)}
+                <AnimatedNumber value={event.ticketPrice * clamped} format={formatCurrency} />
               </p>
             </div>
           </div>
@@ -193,6 +210,6 @@ export function EventDetailModal({
           </button>
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }

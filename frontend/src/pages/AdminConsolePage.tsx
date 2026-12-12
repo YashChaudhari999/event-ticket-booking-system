@@ -2,6 +2,7 @@ import { Download, Pencil, Plus, PlusCircle, Search, Trash2 } from 'lucide-react
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ApiError, apiClient } from '../api/client';
+import { AnimatedNumber } from '../components/AnimatedNumber';
 import { ToastBanner, type ToastMessage } from '../components/ToastBanner';
 import { downloadEventsCsv } from '../lib/csvExport';
 import { formatCurrency, formatEventDate, toLocalDateTimeInputValue } from '../lib/format';
@@ -207,21 +208,21 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
           <div className="rounded-xl border border-[#DCE2EC] bg-white p-4">
             <p className="text-xs font-medium text-[#64748B]">Total events</p>
             <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#12161F]">
-              {events.length}
+              <AnimatedNumber value={events.length} />
             </p>
             <p className="mt-0.5 text-xs text-[#475569]">{upcomingCount} upcoming</p>
           </div>
           <div className="rounded-xl border border-[#DCE2EC] bg-white p-4">
             <p className="text-xs font-medium text-[#64748B]">Available seats</p>
             <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#026CDF]">
-              {totalSeats}
+              <AnimatedNumber value={totalSeats} />
             </p>
             <p className="mt-0.5 text-xs text-[#475569]">Across catalog</p>
           </div>
           <div className="rounded-xl border border-[#DCE2EC] bg-white p-4">
             <p className="text-xs font-medium text-[#64748B]">Sold out</p>
             <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#DC2626]">
-              {soldOutCount}
+              <AnimatedNumber value={soldOutCount} />
             </p>
             <p className="mt-0.5 text-xs text-[#475569]">Needs seat restock</p>
           </div>
@@ -397,7 +398,11 @@ export function AdminConsolePage({ apiOverride }: { apiOverride?: AdminApi }) {
             filteredEvents.map((event) => (
               <article
                 key={event.id}
-                className="flex flex-col justify-between gap-4 rounded-xl border border-[#DCE2EC] bg-white p-5 sm:flex-row sm:items-center"
+                className={`flex flex-col justify-between gap-4 rounded-xl border bg-white p-5 transition-colors sm:flex-row sm:items-center ${
+                  editingId === event.id
+                    ? 'border-[#026CDF] ring-2 ring-[#026CDF]/20'
+                    : 'border-[#DCE2EC]'
+                }`}
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2">
